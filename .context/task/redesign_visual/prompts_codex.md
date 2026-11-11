@@ -7,7 +7,7 @@ Execução em blocos. Dentro de um bloco as frentes rodam em paralelo (cada uma 
 | Bloco | Frentes | Depende de |
 |---|---|---|
 | 1 | A navegação flutuante, B componentes gráficos, C base visual | nada |
-| 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento) | Bloco 1 integrado |
+| 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento), H login (visual) | Bloco 1 integrado (a H também depende do pré-carregamento já commitado) |
 | 3 | G verificação final e documentação | Bloco 2 integrado |
 
 ---
@@ -171,6 +171,32 @@ Ver telas "Resultado da análise" e "Nova análise" do mockup.
 
 **Pronto quando:** as duas telas iguais ao mockup no celular; testes do anel de progresso na análise (valores, fase, cancelar, conclusão) e do resultado; os três comandos passam.
 **Commit sugerido:** `feat: análise com anel de progresso e resultado em cartões`
+
+---
+
+## Frente H: tela de login (visual)
+
+**Já existe e não é seu:** o pré-carregamento. As fontes agora vêm do próprio app (`@fontsource`, sem Google Fonts). Depois da senha aceita, `AuthProvider` mantém `preparo` no contexto (`useAuth().preparo`) e a `LoginPage` mostra `components/PreparandoPainel.tsx` até o painel ter o que exibir. **Não mexa em** `auth/`, `lib/preparoPainel.ts`, `lib/cacheLocal.ts`, nem na lógica de envio da `LoginPage` (`enviar`, tratamento de erro, redirecionamento). Você muda só a apresentação.
+
+**Arquivos que são seus:** `frontend/src/pages/LoginPage.tsx` (só a marcação e as classes), `LoginPage.test.tsx` (só o que a nova marcação exigir), `components/PreparandoPainel.tsx` (+ teste), `components/CampoFormulario.tsx` (se a frente C já não o tiver reestilizado; combine pelo relatório dela), `components/ConviteInstalacao.tsx`, `components/ControleTema.tsx` (+ testes), novo `frontend/src/estilos/login.css`. Ver as três telas "Login" do mockup em `.context/reference/design/` (se não estiverem no `mockup-mobile.html`, siga a descrição abaixo).
+
+**Celular (até 720 px): formulário no primeiro olhar.**
+- Hoje o painel de marketing (`.login-art`) ocupa a primeira tela e o formulário fica abaixo da dobra. No celular, **esconda o painel de marketing** (título longo, descrição e gráfico de sinal) e deixe: logo centralizada (`MarcaTrapSight`, símbolo de 56 px com um halo suave em menta atrás), título "Bem-vindo de volta", subtítulo "Entre para acompanhar as armadilhas" e o formulário. Tudo precisa caber em 360 x 640 px sem rolar, com o teclado fechado.
+- Campos com raio de 16 px e altura de 44 px, **ícone à esquerda** (envelope no e-mail, cadeado na senha) e **botão de mostrar e ocultar a senha** à direita (`type` alternando entre `password` e `text`, `aria-label` "Mostrar senha"/"Ocultar senha", `aria-pressed`). O botão não pode roubar o foco do campo nem enviar o formulário.
+- Botão "Entrar" em pílula, largura total, 44 px de altura ou mais. Enquanto envia, mostre "Entrando…" com um pequeno indicador giratório (o texto continua).
+- Erro: a mensagem aparece **logo abaixo do campo de senha**, com um ícone de alerta, e as duas bordas dos campos ficam em `--app-danger`. Texto único e genérico, como hoje (`mensagemDeLogin`): **não** diga qual campo errou, **não** mostre tentativas restantes e **não** inclua o e-mail na mensagem.
+- Aviso de sessão expirada ou encerrada por inatividade: cartão arredondado acima do formulário, mesmo texto de hoje.
+- Rodapé: chips pequenos em pílula, "Escuro/Claro" (o controle de tema atual) e "Instalar app" (o convite atual, reduzido a um chip no lugar da faixa grande; o convite em tela cheia, `TelaInstalacao`, continua como está). "Esqueceu a senha? Fale com o administrador" em texto secundário.
+- Respeite a área segura (`env(safe-area-inset-*)`) e o modo instalado.
+
+**Computador (acima de 720 px): duas colunas, mais leves.** Mantenha o painel de marketing à esquerda e o formulário à direita, com os novos raios (26 px nos cartões), a logo com halo e o mesmo formulário do celular. O gráfico de sinal pode continuar. Sem mudar os textos de marketing.
+
+**Preparo do painel (`PreparandoPainel`).** Hoje é uma versão mínima. Refine-a como a terceira tela do mockup: logo com halo no topo, **`AnelProgresso`** (da frente B, `semantica="progresso"`, 120 px) com o percentual no centro no lugar da barra, o título "Preparando seu painel" e a lista de três etapas com marcas (feita em menta com um ✓, em curso com o giro, pendente apagada). Mantenha as props (`estado: EstadoPreparo`) e os rótulos atuais, o `role="status"` e o texto acessível do progresso. Ela aparece de tela cheia, nos dois tamanhos.
+
+**Acessibilidade e movimento.** Ordem de foco: e-mail, senha, mostrar senha, entrar. `autoComplete="username"` e `"current-password"` continuam (gerenciadores de senha). Sem animação com `prefers-reduced-motion`. Contraste nos dois temas.
+
+**Pronto quando:** o login no celular mostra o formulário sem rolar e o do computador segue em duas colunas; o botão de mostrar senha funciona e é testado (alterna o `type` e o `aria-pressed`, não envia o formulário); o erro aparece sob a senha sem vazar informação (teste mantido); o preparo usa o `AnelProgresso` e é testado; os três comandos passam.
+**Commit sugerido:** `feat: tela de login e preparo do painel no novo visual`
 
 ---
 
