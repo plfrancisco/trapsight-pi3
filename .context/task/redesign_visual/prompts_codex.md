@@ -268,6 +268,42 @@ As referências de design quase não têm frase: têm número grande, ícone, um
 
 # Bloco 3
 
-## Frente G: verificação final (faço eu, com o Codex só se necessário)
+A frente G tem duas partes. A **G1 (limpeza do CSS)** é do Codex e roda **sozinha**, depois das frentes I1 e I2. A **G2 (verificação final, documentação e envio)** é minha, depois da G1.
 
-Conferir no navegador a 360, 390 e 768 px e em desktop, nos dois temas e no modo instalado simulado; menu da conta, 5 itens da barra do gerente, barra que some ao rolar, foco por teclado, leitor de tela nos anéis, `prefers-reduced-motion`; remover do `index.css` as regras que ficaram redundantes; atualizar a documentação e o CHANGELOG.
+## Frente G1: limpeza do `index.css`
+
+**Quando começar:** só depois que **todas** as outras frentes estiverem commitadas, inclusive I1 e I2 (elas mudam classes e textos). **Nenhuma outra frente pode estar rodando** nem editando `index.css` ou `frontend/src/estilos/`.
+
+**Arquivo que é seu:** `frontend/src/index.css`. É o único arquivo que você altera, mais testes só se um deles conferir CSS. Scripts temporários de análise ficam fora do Git: não os commite.
+
+**Objetivo:** reduzir o `index.css` (hoje com mais de 5.600 linhas, com seletores repetidos e várias camadas de sobreposição) **sem mudar um único pixel**. Você não pode subir servidor nem abrir navegador; por isso as regras de segurança abaixo são rígidas e o que for duvidoso **fica**.
+
+**Quando uma regra pode ser removida (só estes dois casos):**
+1. **Seletor morto.** Nenhuma das classes, ids ou atributos do seletor aparece em `frontend/src/**/*.{ts,tsx}` nem em `frontend/index.html`, **incluindo nomes montados em pedaços** (procure por partes do nome, por `className={` com crases e `${...}`, por `data-` com o atributo e por classes devolvidas por funções como `classeLink`). Cite no relatório a busca que prova.
+2. **Declaração repetida no próprio `index.css`.** A mesma propriedade, no **mesmo** seletor e no mesmo contexto (`@media` idêntico, ou nenhum), é declarada **mais adiante** no `index.css` com especificidade igual ou maior. A anterior nunca vale e pode sair.
+
+**O que nunca fazer:**
+- **Não remova** uma declaração só porque um arquivo de `estilos/*.css` a sobrescreve, **a menos que** o seletor de lá tenha especificidade maior ou igual, valha **sempre** (sem `@media`, sem `:hover`, `:focus`, `[data-...]` ou estado) e seja importado depois (ele é: `main.tsx` importa o `index.css` primeiro). Qualquer dúvida: deixe e liste.
+- **Não reordene** regras nem junte blocos de lugares diferentes: em CSS a ordem decide. Só remova.
+- **Não toque** em: tokens `--app-*`, `@theme`, `@import`, `@keyframes` em uso (confira por `animation` e `animation-name`), as regras de `prefers-reduced-motion`, `:root[data-modo-instalado="true"]`, as classes do Tailwind e `.sr-only`, e os blocos da navegação (`mobile-bottom-nav`, `topbar-logo`, `account-menu`), do carregamento (`estado-carregando`, `skeleton-block`, `esqueleto-sessao`) e do preparo (`preparo`).
+- Não "otimize", não renomeie, não converta valores.
+
+**Candidatos que as frentes anteriores apontaram** (trate como *candidatos*: cada um precisa passar pelo caso 1 ou 2; os que não passarem ficam e vão para o relatório):
+- Da frente C: `.dashboard-hero`, `.button`, `.metric-card` e irmãos, `.form-panel`, `.surface-panel`, `.trap-card`, `.section-count`, `.status-badge`, `.empty-state-panel`, `.loading-panel`, `.state-panel`: raio, borda, fundo, sombra e altura mínima repetidos.
+- Da frente H: `.login-form-side__theme*`, `.login-form-content__theme*`, `.login-form-content::before`, `.login-form-content form`, `.login-form-content input`, as sobreposições antigas de `.login-page` e `.login-art` nos pontos de quebra 860, 720 e 440, `.preparo__trilho` e `.preparo__barra`.
+- Das demais: o que a busca por classes sem uso revelar (por exemplo, restos de `.brand-mark` definido várias vezes e de `.topbar-*` de antes do redesenho).
+
+**Como fazer, em etapas, cada uma com o seu commit** (assim posso desfazer só uma delas, se a verificação visual achar algo):
+1. **Blocos mortos.** Com um script temporário em Node, liste as classes definidas no `index.css` e procure o uso de cada uma. Remova só o que for 100% morto (caso 1). Commit: `refactor: remove do index.css o CSS sem uso`.
+2. **Duplicatas internas.** Declarações repetidas no mesmo seletor (caso 2). Commit: `refactor: remove do index.css declarações repetidas`.
+3. **Redundâncias da frente C.** Só as que provarem o caso 2 ou a exceção de especificidade acima. Commit: `refactor: remove do index.css o que a base visual já define`.
+4. **Redundâncias da frente H.** Mesmo critério. Commit: `refactor: remove do index.css o CSS antigo do login`.
+Depois de **cada** etapa rode `npx tsc -b`, `npx eslint src`, `npx vitest run` e `npx vite build`, e anote o tamanho do CSS gerado (`dist/assets/index-*.css`, bruto e gzip) antes e depois.
+
+**Relatório final:** linhas e KB (bruto e gzip) antes e depois, por etapa; lista do que removeu por categoria, com a prova de cada caso; lista do que **deixou** (candidatos que não passaram) e por quê; e qualquer lugar em que você teve dúvida de especificidade. Commits de uma linha, sem corpo e sem `Co-Authored-By`; não faça push.
+
+**Pronto quando:** as quatro etapas estão commitadas, os quatro comandos passam depois de cada uma e o relatório está completo.
+
+## Frente G2: verificação final, documentação e envio (faço eu)
+
+Depois da G1: conferir no navegador a 360, 390 e 768 px e no computador, nos dois temas e no modo instalado simulado (menu da conta, os 5 itens da barra do gerente, barra que some ao rolar, foco por teclado, leitor de tela nos anéis, `prefers-reduced-motion`); comparar telas com o que havia antes da G1 e desfazer a etapa que quebrar algo; atualizar a documentação e o CHANGELOG; enviar a `dev` e testar no celular.
