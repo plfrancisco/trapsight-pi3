@@ -1,7 +1,8 @@
 import { formatData, formatDiasAteSaturar } from '../lib/formatacao'
-import { formatIndiceSaturacao } from '../lib/saturacao'
+import { formatIndiceSaturacao, indiceSaturacao } from '../lib/saturacao'
 import type { RefilAtivo, StatusAnalise } from '../services/tipos'
 import StatusBadge from './StatusBadge'
+import AnelProgresso from './AnelProgresso'
 
 interface ResumoRefilProps {
   refil: RefilAtivo | null
@@ -35,6 +36,22 @@ export default function ResumoRefil({
       </h2>
       {refil ? (
         <>
+          <div className="refill-summary__highlight">
+            <AnelProgresso
+              descricao={`Saturação do refil: ${formatIndiceSaturacao(percentualAtual, limiarTrocar)}`}
+              estado={percentualAtual === null ? 'neutro' : status ?? 'neutro'}
+              rotulo={formatIndiceSaturacao(percentualAtual, limiarTrocar)}
+              subrotulo="saturação do refil"
+              tamanho={150}
+              valor={percentualAtual === null ? 0 : indiceSaturacao(percentualAtual, limiarTrocar)}
+            />
+            {status ? <StatusBadge status={status} /> : <p>Sem leitura</p>}
+            <p className="refill-summary__forecast">
+              {diasAteSaturar !== null && diasAteSaturar > 0
+                ? `Troca prevista em ${diasAteSaturar} ${diasAteSaturar === 1 ? 'dia' : 'dias'}`
+                : formatDiasAteSaturar(diasAteSaturar)}
+            </p>
+          </div>
           <dl className="mt-4 grid grid-cols-2 gap-4">
             <div>
               <dt className="text-sm font-medium text-slate-700">Instalado em</dt>
@@ -48,26 +65,7 @@ export default function ResumoRefil({
                 {refil.dias_em_uso} {refil.dias_em_uso === 1 ? 'dia' : 'dias'}
               </dd>
             </div>
-            <div>
-              <dt className="text-sm font-medium text-slate-700">Saturação atual</dt>
-              <dd className="mt-1 break-words font-semibold text-slate-950">
-                {formatIndiceSaturacao(percentualAtual, limiarTrocar)}
-              </dd>
-            </div>
-            <div>
-              <dt className="text-sm font-medium text-slate-700">Estimativa</dt>
-              <dd className="mt-1 break-words font-semibold text-slate-950">
-                {formatDiasAteSaturar(diasAteSaturar)}
-              </dd>
-            </div>
           </dl>
-          <div className="mt-4">
-            {status ? (
-              <StatusBadge status={status} />
-            ) : (
-              <p className="text-sm text-slate-700">Ainda não há análises neste ciclo.</p>
-            )}
-          </div>
         </>
       ) : (
         <p className="mt-3 text-sm leading-6 text-slate-700">

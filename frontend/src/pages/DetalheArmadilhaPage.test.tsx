@@ -98,6 +98,17 @@ describe('DetalheArmadilhaPage', () => {
     })
   })
 
+  it('reúne as ações existentes no topo e mantém o atalho de voltar', async () => {
+    mockDetalhe()
+    renderDetalhe()
+    await screen.findByRole('heading', { name: 'ARM-001', level: 1 })
+    expect(screen.getByRole('link', { name: 'Voltar ao painel' })).toHaveAttribute('href', '/')
+    fireEvent.click(screen.getByLabelText('Ações da armadilha', { selector: 'summary' }))
+    expect(screen.getByRole('link', { name: 'Editar armadilha' })).toHaveAttribute('href', '/armadilhas/arm-1/editar')
+    expect(screen.getByRole('button', { name: 'Excluir armadilha' })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Nova análise' })).toHaveAttribute('href', '/analises/nova')
+  })
+
   it('permite repetir o carregamento depois de uma falha', async () => {
     vi.mocked(getArmadilha)
       .mockRejectedValueOnce(new ApiError('FALHA_DE_REDE', 'Falha temporária.', 503))

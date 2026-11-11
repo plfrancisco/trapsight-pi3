@@ -1,5 +1,7 @@
 import { useCallback } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import AcaoExcluirArmadilha from '../components/AcaoExcluirArmadilha'
+import FotoArmadilha from '../components/FotoArmadilha'
 import ArmadilhaNaoEncontrada from '../components/ArmadilhaNaoEncontrada'
 import Botao from '../components/Botao'
 import EstadoCarregando from '../components/EstadoCarregando'
@@ -8,12 +10,12 @@ import ListaAnalises from '../components/ListaAnalises'
 import ListaRefisAnteriores from '../components/ListaRefisAnteriores'
 import LinkBotao from '../components/LinkBotao'
 import MensagemErro from '../components/MensagemErro'
-import ResumoArmadilha from '../components/ResumoArmadilha'
 import ResumoRefil from '../components/ResumoRefil'
 import EvolucaoCobertura from '../components/EvolucaoCobertura'
 import TrocaRefil from '../components/TrocaRefil'
 import { useCarregamento } from '../hooks/useCarregamento'
 import { isArmadilhaAusente } from '../lib/armadilha'
+import { formatData } from '../lib/formatacao'
 import { ApiError } from '../services/erros'
 import { listAnalises } from '../services/analises'
 import { getArmadilha } from '../services/armadilhas'
@@ -69,7 +71,45 @@ export default function DetalheArmadilhaPage() {
 
   return (
     <div className="detail-page page-stack">
-      <ResumoArmadilha armadilha={armadilha} />
+      <header className="detail-heading">
+        <Link aria-label="Voltar ao painel" className="detail-round-action" to="/">
+          <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+            <path d="m14 6-6 6 6 6" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" />
+          </svg>
+        </Link>
+        <h1 className="page-title">{armadilha.identificador}</h1>
+        {!armadilha.removida_em ? (
+          <details className="detail-actions">
+            <summary aria-label="Ações da armadilha" className="detail-round-action">
+              <svg aria-hidden="true" fill="currentColor" viewBox="0 0 24 24">
+                <circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" />
+              </svg>
+            </summary>
+            <nav aria-label="Ações da armadilha" className="detail-actions__panel">
+              <LinkBotao to={`/armadilhas/${armadilha.id}/editar`} variante="secundario">Editar armadilha</LinkBotao>
+              <LinkBotao to="/analises/nova" variante="primario">Nova análise</LinkBotao>
+              <AcaoExcluirArmadilha armadilhaId={armadilha.id} identificador={armadilha.identificador} />
+            </nav>
+          </details>
+        ) : <span />}
+      </header>
+      <div className="detail-identity">
+        <FotoArmadilha
+          fotoTipo={armadilha.foto_tipo}
+          fotoUrl={armadilha.foto_url}
+          identificador={armadilha.identificador}
+          key={armadilha.foto_url ?? 'padrao'}
+          modelo={armadilha.modelo}
+        />
+        <dl>
+          <div><dt>Modelo</dt><dd>{armadilha.modelo ?? 'Não informado'}</dd></div>
+          <div><dt>Localização</dt><dd>{armadilha.localizacao ?? 'Não informada'}</dd></div>
+          <div><dt>Data de instalação</dt><dd>{armadilha.data_instalacao ? formatData(armadilha.data_instalacao) : 'Não informada'}</dd></div>
+        </dl>
+      </div>
+      {armadilha.removida_em ? (
+        <p className="detail-hero__removed" role="status">Removida do painel. O histórico permanece disponível para consulta.</p>
+      ) : null}
       {erro ? (
         <div className="space-y-3">
           <MensagemErro erro={erro instanceof ApiError ? erro : 'Não foi possível atualizar os dados.'} />

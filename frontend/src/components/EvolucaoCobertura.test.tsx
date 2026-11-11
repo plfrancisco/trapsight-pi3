@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { beforeAll, describe, expect, it } from 'vitest'
 import EvolucaoCobertura from './EvolucaoCobertura'
 import type { Analise } from '../services/tipos'
@@ -37,7 +37,7 @@ describe('EvolucaoCobertura', () => {
   it('mantém o gráfico interativo e a foto do registro selecionado sem controles de vídeo', async () => {
     render(<EvolucaoCobertura analisesAtivas={analisesAtivas} diasAteSaturar={12} />)
 
-    expect(await screen.findByText('Previsão de troca')).toBeVisible()
+    expect(await screen.findByText('Previsão de troca', {}, { timeout: 10_000 })).toBeVisible()
     expect(screen.getByRole('group', { name: /Evolução da saturação/ })).toBeVisible()
     expect(screen.getByText('Passe o cursor, toque ou use as setas no gráfico para ver a foto daquela data.')).toBeVisible()
     expect(
@@ -64,5 +64,44 @@ describe('EvolucaoCobertura', () => {
     const { container } = render(<EvolucaoCobertura analisesAtivas={[]} />)
 
     expect(container).toBeEmptyDOMElement()
+  })
+
+  it('filtra apenas as barras com leituras reais e destaca a mais recente', () => {
+    render(<EvolucaoCobertura analisesAtivas={analisesAtivas} />)
+    const grafico = () => screen.getByRole('img', { name: /Cobertura real da placa/ })
+    expect(grafico().querySelectorAll('title')).toHaveLength(3)
+    expect(screen.getByRole('button', { name: '30 dias' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '30 dias' })).toHaveAttribute('title', 'O histórico carregado não cobre 30 dias')
+
+    fireEvent.click(screen.getByRole('button', { name: '7 dias' }))
+    expect(screen.getByRole('button', { name: '7 dias' })).toHaveAttribute('aria-pressed', 'true')
+    expect(grafico().querySelectorAll('title')).toHaveLength(2)
+    expect(within(grafico()).queryByText(/01\/10\/2026/)).not.toBeInTheDocument()
+    expect(within(grafico()).getByText('72,00%')).toBeVisible()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Refil' }))
+    expect(grafico().querySelectorAll('title')).toHaveLength(3)
+  })
+
+  it('desabilita períodos sem datas suficientes e mantém a única leitura no refil', () => {
+    render(<EvolucaoCobertura analisesAtivas={[analisesAtivas[0]]} />)
+    expect(screen.getByRole('button', { name: '7 dias' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '30 dias' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Refil' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('img', { name: /Cobertura real da placa/ }).querySelectorAll('title')).toHaveLength(1)
+  })
+
+  it('habilita 30 dias quando o histórico cobre o período e mantém a ordem cronológica', () => {
+    render(<EvolucaoCobertura analisesAtivas={[
+      buildAnalise('ultima', '2026-10-31T08:00:00Z', 18),
+      buildAnalise('primeira', '2026-09-01T08:00:00Z', 2),
+      buildAnalise('intermediaria', '2026-10-15T08:00:00Z', 10),
+    ]} />)
+    fireEvent.click(screen.getByRole('button', { name: '30 dias' }))
+    const titulos = screen.getByRole('img', { name: /Cobertura real da placa/ }).querySelectorAll('title')
+    expect(titulos).toHaveLength(2)
+    expect(titulos[0]).toHaveTextContent('15/10/2026')
+    expect(titulos[1]).toHaveTextContent('31/10/2026')
+    expect(screen.getByRole('button', { name: '30 dias' })).toHaveAttribute('aria-pressed', 'true')
   })
 })

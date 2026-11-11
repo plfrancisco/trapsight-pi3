@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { buildResumoCobertura, buildSerieCobertura } from '../lib/cobertura'
-import { formatDataHora } from '../lib/formatacao'
+import { formatData, formatDataHora, formatPercentual } from '../lib/formatacao'
 import { formatIndiceSaturacao } from '../lib/saturacao'
 import { calcularMesPrevistoTroca } from '../lib/previsaoTroca'
 import { instanteDoQuadro, mapearArrastoParaIndice } from '../lib/marcadorGrafico'
@@ -8,6 +8,7 @@ import type { Analise } from '../services/tipos'
 import ImagemAnalise from './ImagemAnalise'
 import QuadroAnalise from './QuadroAnalise'
 import StatusBadge from './StatusBadge'
+import BarrasHachuradas from './BarrasHachuradas'
 
 const EvolucaoGrafico = lazy(() => import('./EvolucaoGrafico'))
 
@@ -73,6 +74,7 @@ export default function EvolucaoCobertura({
 }: EvolucaoCoberturaProps) {
   const analises = useMemo(() => ordenarAnalises(analisesAtivas), [analisesAtivas])
   const [indiceSelecionado, setIndiceSelecionado] = useState(0)
+  const [periodo, setPeriodo] = useState<7 | 30 | 'refil'>('refil')
   const indiceVisivel = Math.max(0, Math.min(analises.length - 1, indiceSelecionado))
   const instantes = useMemo(
     () => analises.map((analise) => Date.parse(analise.analisado_em)),
@@ -85,6 +87,17 @@ export default function EvolucaoCobertura({
     [diasAteSaturar],
   )
   const analiseAtual = analises[indiceVisivel]
+  const ultimoInstante = instantes.at(-1) ?? 0
+  const primeiroInstante = instantes[0] ?? ultimoInstante
+  const dia = 86_400_000
+  // A referência é a última leitura disponível, para não esconder um ciclo sem fotos recentes.
+  const inicioPeriodo = periodo === 'refil' ? -Infinity : ultimoInstante - (periodo - 1) * dia
+  const barras = analises.filter((analise) => Date.parse(analise.analisado_em) >= inicioPeriodo)
+    .slice(-14)
+    .map((analise) => ({
+      rotulo: formatData(analise.analisado_em.slice(0, 10)),
+      valor: analise.percentual_coberto,
+    }))
 
   const changeMarcador = useCallback(
     (instante: number) => {
@@ -101,8 +114,41 @@ export default function EvolucaoCobertura({
   return (
     <section
       aria-labelledby="titulo-evolucao"
-      className="space-y-4"
+      className="detail-evolution space-y-4"
     >
+      <section aria-labelledby="titulo-cobertura-placa" className="detail-coverage surface-panel">
+        <div className="detail-coverage__header">
+          <h2 className="section-title" id="titulo-cobertura-placa">Cobertura da placa</h2>
+          <span>Porcentagem real</span>
+        </div>
+        <div aria-label="Período da cobertura da placa" className="detail-periods" role="group">
+          {([7, 30, 'refil'] as const).map((opcao) => {
+            const indisponivel = opcao !== 'refil' && ultimoInstante - primeiroInstante < (opcao - 1) * dia
+            return (
+              <button
+                aria-pressed={periodo === opcao}
+                disabled={indisponivel}
+                key={opcao}
+                onClick={() => setPeriodo(opcao)}
+                title={indisponivel ? `O histórico carregado não cobre ${opcao} dias` : undefined}
+                type="button"
+              >
+                {opcao === 'refil' ? 'Refil' : `${opcao} dias`}
+              </button>
+            )
+          })}
+        </div>
+        <p className="detail-coverage__hint">Até 14 últimas leituras do período, contado a partir da última leitura</p>
+        <div className="detail-coverage__bars">
+          <div style={{ minWidth: Math.max(260, barras.length * 38 + 24) }}>
+            <BarrasHachuradas
+              dados={barras}
+              descricao="Cobertura real da placa nas leituras do período, com a mais recente em destaque"
+              formatarValor={formatPercentual}
+            />
+          </div>
+        </div>
+      </section>
       <div>
         <h2 className="section-title" id="titulo-evolucao">
           Evolução da saturação

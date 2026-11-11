@@ -174,6 +174,8 @@ function EvolucaoGrafico({
       <div className="evolution-chart-card__plot">
         <ResponsiveContainer height="100%" width="100%">
           <ComposedChart
+            aria-label={resumoAcessivel}
+            role="img"
             data={serie}
             margin={{ top: 16, right: 14, bottom: 4, left: -12 }}
             onClick={selecionarPonto}
@@ -241,7 +243,7 @@ function EvolucaoGrafico({
             <Tooltip
               contentStyle={{
                 border: '1px solid var(--app-line)',
-                borderRadius: 8,
+                borderRadius: 'var(--app-raio-controle, 16px)',
                 color: 'var(--app-text)',
                 background: 'var(--app-surface)',
                 boxShadow: 'none',
