@@ -43,7 +43,7 @@ const montar = () =>
 
 async function preencher(email: string, senha: string) {
   const pessoa = userEvent.setup()
-  await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+  await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
   if (email) await pessoa.type(screen.getByLabelText(/E-mail/), email)
   if (senha) await pessoa.type(screen.getByLabelText(/Senha/), senha)
   await pessoa.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -97,7 +97,7 @@ afterEach(() => {
 describe('LoginPage', () => {
   it('apresenta os campos com rótulo e os atributos de preenchimento corretos', async () => {
     montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
 
     const email = screen.getByLabelText(/E-mail/)
     const senha = screen.getByLabelText(/Senha/)
@@ -110,7 +110,7 @@ describe('LoginPage', () => {
   it('permite colar a senha (gerenciadores de senha)', async () => {
     const pessoa = userEvent.setup()
     montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
 
     await pessoa.click(screen.getByLabelText(/Senha/))
     await pessoa.paste('senha-colada-do-gerenciador')
@@ -210,9 +210,9 @@ describe('LoginPage', () => {
 
   it('informa que a senha é redefinida pelo administrador (não há recuperação por e-mail)', async () => {
     montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
 
-    expect(screen.getByText(/Peça ao administrador/)).toBeVisible()
+    expect(screen.getByText(/Fale com o administrador/)).toBeVisible()
   })
 
   it('não grava e-mail nem senha em localStorage ou sessionStorage', async () => {
@@ -239,7 +239,7 @@ describe('LoginPage', () => {
     })
 
     montar()
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible()
     expect(screen.getByLabelText(/E-mail/)).toBeVisible()
   })
 
@@ -250,11 +250,11 @@ describe('LoginPage', () => {
     })
 
     montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
 
     expect(await screen.findByRole('complementary', { name: 'Instalar o TrapSight' })).toBeVisible()
     expect(screen.getByText(/Compartilhar e depois em Adicionar à Tela de Início/)).toBeVisible()
-    expect(screen.queryByRole('button', { name: 'Instalar' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Instalar app' })).not.toBeInTheDocument()
   })
 
   it('persiste a dispensa do convite de instalação e não o exibe novamente', async () => {
@@ -266,7 +266,7 @@ describe('LoginPage', () => {
     })
 
     const primeiraMontagem = montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
     act(() => window.dispatchEvent(evento))
     expect(await screen.findByRole('complementary', { name: 'Instalar o TrapSight' })).toBeVisible()
     await pessoa.click(screen.getByRole('button', { name: 'Dispensar convite de instalação' }))
@@ -276,7 +276,109 @@ describe('LoginPage', () => {
 
     primeiraMontagem.unmount()
     montar()
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
     expect(screen.queryByRole('complementary', { name: 'Instalar o TrapSight' })).not.toBeInTheDocument()
+  })
+
+  it('mostra o título e o subtítulo do novo visual e a logo acima do formulário', async () => {
+    montar()
+
+    expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible()
+    expect(screen.getByText('Entre para acompanhar as armadilhas')).toBeVisible()
+    expect(screen.getAllByRole('img', { name: 'TrapSight' }).length).toBeGreaterThan(0)
+  })
+
+  it('alterna entre mostrar e ocultar a senha sem enviar o formulário nem tirar o foco do campo', async () => {
+    const pessoa = userEvent.setup()
+    montar()
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    const senha = screen.getByLabelText(/Senha/)
+    await pessoa.type(senha, 'senha-visivel-no-teste')
+
+    const mostrar = screen.getByRole('button', { name: 'Mostrar senha' })
+    expect(mostrar).toHaveAttribute('aria-pressed', 'false')
+    await pessoa.click(mostrar)
+
+    expect(senha).toHaveAttribute('type', 'text')
+    expect(senha).toHaveValue('senha-visivel-no-teste')
+    expect(senha).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Ocultar senha' })).toHaveAttribute('aria-pressed', 'true')
+    expect(api.login).not.toHaveBeenCalled()
+
+    await pessoa.click(screen.getByRole('button', { name: 'Ocultar senha' }))
+
+    expect(senha).toHaveAttribute('type', 'password')
+    expect(screen.getByRole('button', { name: 'Mostrar senha' })).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('segue a ordem de foco: e-mail, senha, mostrar senha e entrar', async () => {
+    const pessoa = userEvent.setup()
+    montar()
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+
+    await pessoa.click(screen.getByLabelText(/E-mail/))
+    await pessoa.tab()
+    expect(screen.getByLabelText(/Senha/)).toHaveFocus()
+    await pessoa.tab()
+    expect(screen.getByRole('button', { name: 'Mostrar senha' })).toHaveFocus()
+    await pessoa.tab()
+    expect(screen.getByRole('button', { name: 'Entrar' })).toHaveFocus()
+  })
+
+  it('mostra o erro logo abaixo da senha e marca os dois campos como inválidos', async () => {
+    vi.mocked(api.login).mockRejectedValue(
+      new ApiError('CREDENCIAIS_INVALIDAS', 'A conta ana@exemplo.com está bloqueada', 401),
+    )
+
+    montar()
+    await preencher('ana@exemplo.com', 'senha errada de teste')
+
+    const alerta = await screen.findByRole('alert')
+    expect(alerta).toHaveTextContent('E-mail ou senha inválidos.')
+    expect(alerta).not.toHaveTextContent('ana@exemplo.com')
+    const email = screen.getByLabelText(/E-mail/)
+    const senha = screen.getByLabelText(/Senha/)
+    const entrar = screen.getByRole('button', { name: 'Entrar' })
+    expect(email).toHaveAttribute('aria-invalid', 'true')
+    expect(senha).toHaveAttribute('aria-invalid', 'true')
+    expect(senha).toHaveAttribute('aria-describedby', alerta.id)
+    // O alerta vem depois do campo da senha e antes do botão.
+    expect(senha.compareDocumentPosition(alerta) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(alerta.compareDocumentPosition(entrar) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('mostra o indicador giratório com o texto "Entrando…" durante o envio', async () => {
+    vi.mocked(api.login).mockReturnValue(new Promise(() => undefined))
+
+    montar()
+    await preencher('ana@exemplo.com', 'uma senha bem longa')
+
+    const botao = await screen.findByRole('button', { name: 'Entrando…' })
+    expect(botao.querySelector('.login-botao__giro')).not.toBeNull()
+  })
+
+  it('oferece o controle de tema como chip no rodapé', async () => {
+    montar()
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+
+    const chip = screen.getByRole('button', { name: /Ativar tema (claro|escuro)/ })
+    expect(chip).toHaveTextContent(/^(Claro|Escuro)$/)
+  })
+
+  it('mostra o chip "Instalar app" no celular e o aciona pelo evento do navegador', async () => {
+    const pessoa = userEvent.setup()
+    const prompt = vi.fn().mockResolvedValue(undefined)
+    const evento = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), {
+      platforms: ['web'],
+      prompt,
+      userChoice: Promise.resolve({ outcome: 'dismissed' as const, platform: 'web' }),
+    })
+
+    montar()
+    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    act(() => window.dispatchEvent(evento))
+
+    await pessoa.click(await screen.findByRole('button', { name: 'Instalar app' }))
+    expect(prompt).toHaveBeenCalledTimes(1)
   })
 })

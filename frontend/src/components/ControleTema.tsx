@@ -4,6 +4,8 @@ interface ControleTemaProps {
   tema: Tema
   onAlternar: () => void
   compacto?: boolean
+  /** Mostra só o nome do tema de destino ("Escuro" ou "Claro"), para uso em chips. */
+  rotuloCurto?: boolean
 }
 
 /** Oferece uma alternância explícita entre o tema claro e o escuro.
@@ -14,9 +16,11 @@ export default function ControleTema({
   tema,
   onAlternar,
   compacto = false,
+  rotuloCurto = false,
 }: ControleTemaProps) {
   const proximoTema = tema === 'claro' ? 'escuro' : 'claro'
   const rotulo = proximoTema === 'escuro' ? 'Ativar tema escuro' : 'Ativar tema claro'
+  const rotuloVisivel = rotuloCurto ? (proximoTema === 'escuro' ? 'Escuro' : 'Claro') : `Tema ${proximoTema}`
 
   return (
     <button
@@ -51,7 +55,7 @@ export default function ControleTema({
         )}
       </svg>
       <span className={compacto ? 'theme-toggle__label theme-toggle__label--desktop' : 'theme-toggle__label'}>
-        {tema === 'claro' ? 'Tema escuro' : 'Tema claro'}
+        {rotuloVisivel}
       </span>
     </button>
   )

@@ -13,8 +13,19 @@ function lerDispensa(): boolean {
   }
 }
 
+function IconeInstalar() {
+  return (
+    <svg aria-hidden="true" fill="none" height="18" viewBox="0 0 24 24" width="18">
+      <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+    </svg>
+  )
+}
+
 /** Convida usuários de celular a instalar o aplicativo sem interromper o login.
- * @returns A faixa de instalação ou `null` quando a plataforma não oferece o fluxo.
+ *
+ * Aparece como um chip em pílula no rodapé do login. No iPhone, onde não há botão de instalação,
+ * o chip só indica a ação e as instruções do Safari ficam logo abaixo.
+ * @returns O chip de instalação ou `null` quando a plataforma não oferece o fluxo.
  */
 export default function ConviteInstalacao() {
   const { podeInstalar, instalado, ehIos, instalar } = useInstalacao()
@@ -31,53 +42,40 @@ export default function ConviteInstalacao() {
     try {
       window.localStorage.setItem(CHAVE_DISPENSA, 'true')
     } catch {
-      // A faixa continua dispensada nesta sessão mesmo quando o navegador bloqueia armazenamento.
+      // O chip continua dispensado nesta sessão mesmo quando o navegador bloqueia armazenamento.
     }
   }
 
   return (
-    <aside
-      aria-label="Instalar o TrapSight"
-      className="mt-6 flex items-start gap-3 rounded-2xl border border-app-border bg-app-soft p-3 text-app-foreground"
-    >
-      <span aria-hidden="true" className="mt-0.5 grid size-10 shrink-0 place-items-center rounded-xl bg-app-primary-soft text-app-primary">
-        <svg fill="none" viewBox="0 0 24 24" className="size-5">
-          <path d="M12 3v11m0 0 4-4m-4 4-4-4M5 16v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.7" />
-        </svg>
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <p className="text-sm font-semibold">Tenha o TrapSight na tela inicial</p>
-        {ehIos ? (
-          <p className="mt-1 text-xs leading-5 text-app-muted">
-            No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.
-          </p>
-        ) : (
-          <p className="mt-1 text-xs leading-5 text-app-muted">
-            Instale para abrir o monitoramento direto pela tela inicial.
-          </p>
-        )}
+    <aside aria-label="Instalar o TrapSight" className="convite-chip">
+      <div className="convite-chip__linha">
         {podeInstalar ? (
-          <button
-            className="mt-2 inline-flex min-h-11 items-center rounded-xl bg-app-primary px-4 text-sm font-semibold text-app-on-primary transition-colors hover:bg-app-primary-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary"
-            onClick={() => void instalar()}
-            type="button"
-          >
-            Instalar
+          <button className="convite-chip__acao" onClick={() => void instalar()} type="button">
+            <IconeInstalar />
+            Instalar app
           </button>
-        ) : null}
+        ) : (
+          <span className="convite-chip__acao convite-chip__acao--info">
+            <IconeInstalar />
+            Instalar app
+          </span>
+        )}
+        <button
+          aria-label="Dispensar convite de instalação"
+          className="convite-chip__fechar"
+          onClick={dispensar}
+          type="button"
+        >
+          <svg aria-hidden="true" fill="none" height="14" viewBox="0 0 20 20" width="14">
+            <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
+          </svg>
+        </button>
       </div>
-
-      <button
-        aria-label="Dispensar convite de instalação"
-        className="grid size-11 shrink-0 place-items-center rounded-xl text-app-muted transition-colors hover:bg-app-surface hover:text-app-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary"
-        onClick={dispensar}
-        type="button"
-      >
-        <svg aria-hidden="true" fill="none" viewBox="0 0 20 20" className="size-4">
-          <path d="m5 5 10 10M15 5 5 15" stroke="currentColor" strokeLinecap="round" strokeWidth="1.7" />
-        </svg>
-      </button>
+      {ehIos ? (
+        <p className="convite-chip__ajuda">
+          No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.
+        </p>
+      ) : null}
     </aside>
   )
 }

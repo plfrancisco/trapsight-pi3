@@ -1,2 +1,557 @@
 /* Login e preparo do painel (frente H).
-   Só a frente dona deste arquivo o altera; o import já está em main.tsx. */
+   Só a frente dona deste arquivo o altera; o import já está em main.tsx.
+
+   Os seletores começam por `.login-page` (ou `.preparo`) para vencer, sem editar o index.css, as regras
+   antigas do login, que ainda existem lá em vários pontos de quebra. Só variáveis `--app-*`; os raios
+   usam o valor padrão caso o tema de superfícies não os defina. */
+
+.login-page {
+  --login-raio-cartao: var(--app-raio-cartao, 26px);
+  --login-raio-controle: var(--app-raio-controle, 16px);
+  --login-raio-pilula: var(--app-raio-pilula, 999px);
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+/* Halo suave em menta atrás da logo. */
+.login-page .login-brand,
+.preparo .preparo__logo {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  isolation: isolate;
+}
+
+.login-page .login-brand::before,
+.preparo .preparo__logo::before {
+  position: absolute;
+  z-index: -1;
+  top: 50%;
+  left: 50%;
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--app-primary) 24%, transparent) 0%,
+    color-mix(in srgb, var(--app-primary) 8%, transparent) 46%,
+    transparent 72%
+  );
+  content: "";
+  transform: translate(-50%, -50%);
+}
+
+.login-page .login-brand .brand-mark,
+.preparo .preparo__logo .brand-mark {
+  width: 56px;
+  height: 56px;
+  flex-basis: 56px;
+}
+
+.login-page .login-brand .brand-lockup,
+.preparo .preparo__logo .brand-lockup {
+  gap: 14px;
+}
+
+.login-page .login-brand .brand-wordmark,
+.preparo .preparo__logo .brand-wordmark {
+  font-size: 1.5rem;
+}
+
+/* Coluna do formulário. */
+.login-page .login-form-side {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  padding: 40px clamp(24px, 5vw, 72px) 28px;
+}
+
+.login-page .login-form-content {
+  width: min(100%, 410px);
+}
+
+.login-page .login-form-content::before {
+  display: none;
+}
+
+.login-page .login-form-content h1 {
+  margin: 8px 0 0;
+  font-size: clamp(1.7rem, 2.3vw, 2.15rem);
+  letter-spacing: -0.035em;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+
+.login-page .login-form-content__intro {
+  margin: 8px 0 24px;
+  font-size: 0.96rem;
+}
+
+/* O formulário é um cartão no computador e fica solto no celular. */
+.login-page .login-formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--login-raio-cartao);
+  background: var(--app-surface);
+  box-shadow: none;
+}
+
+.login-page .login-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.login-page .login-campo__rotulo {
+  color: var(--app-text);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.login-page .login-campo__caixa {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--login-raio-controle);
+  color: var(--app-muted);
+  background: var(--app-surface-soft);
+  transition: border-color 150ms ease-out;
+}
+
+.login-page .login-campo__caixa:focus-within {
+  border-color: var(--app-primary);
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.login-page .login-campo__caixa[data-invalido="true"] {
+  border-color: var(--app-danger);
+}
+
+.login-page .login-campo__caixa[data-invalido="true"]:focus-within {
+  outline-color: var(--app-danger);
+}
+
+.login-page .login-campo__icone {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  margin-right: 6px;
+}
+
+.login-page .login-campo__entrada {
+  min-width: 0;
+  min-height: 44px;
+  flex: 1 1 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--app-text);
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  font-size: 1rem;
+  outline: none;
+}
+
+.login-page .login-campo__entrada::placeholder {
+  color: var(--app-muted);
+}
+
+/* Mostrar e ocultar a senha: alvo de 44 px sem aumentar a altura do campo. */
+.login-page .login-campo__olho {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--login-raio-pilula);
+  color: var(--app-muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 150ms ease-out, background-color 150ms ease-out;
+}
+
+.login-page .login-campo__olho:hover {
+  color: var(--app-primary-strong);
+  background: var(--app-primary-soft);
+}
+
+.login-page .login-campo__olho[aria-pressed="true"] {
+  color: var(--app-primary-strong);
+}
+
+.login-page .login-campo__olho:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 1px;
+}
+
+/* Erro logo abaixo da senha, com ícone; o texto continua único e genérico. */
+.login-page .login-erro {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: -4px 0 0;
+  color: var(--app-danger-ink);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.login-page .login-erro svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.login-page .login-botao.button {
+  min-height: 52px;
+  border-radius: var(--login-raio-pilula);
+  color: var(--app-on-primary);
+  background: var(--app-primary);
+  font-size: 1rem;
+  box-shadow: none;
+}
+
+.login-page .login-botao.button:hover:not(:disabled) {
+  background: var(--app-primary-hover);
+}
+
+.login-page .login-botao__giro {
+  width: 16px;
+  height: 16px;
+  margin-right: 8px;
+  box-sizing: border-box;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: estado-carregando-giro 700ms linear infinite;
+}
+
+.login-page .login-ajuda {
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Aviso de sessão expirada ou encerrada por inatividade. */
+.login-page .login-expired-message {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--app-attention) 30%, var(--app-line));
+  border-radius: var(--login-raio-controle);
+  color: var(--app-attention-ink);
+  background: var(--app-attention-soft);
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Rodapé: chips de tema e de instalação. */
+.login-page .login-rodape {
+  display: flex;
+  width: min(100%, 410px);
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.login-page .login-rodape .theme-toggle {
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: var(--login-raio-pilula);
+  box-shadow: none;
+}
+
+.login-page .login-rodape .theme-toggle__label {
+  display: inline;
+}
+
+.login-page .convite-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.login-page .convite-chip__linha {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 4px 0 6px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--login-raio-pilula);
+  color: var(--app-text);
+  background: var(--app-surface);
+}
+
+.login-page .convite-chip__acao {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--login-raio-pilula);
+  color: var(--app-primary-strong);
+  background: transparent;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 620;
+  white-space: nowrap;
+}
+
+.login-page button.convite-chip__acao {
+  cursor: pointer;
+}
+
+.login-page button.convite-chip__acao:hover {
+  background: var(--app-primary-soft);
+}
+
+.login-page .convite-chip__fechar {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border: 0;
+  border-radius: var(--login-raio-pilula);
+  color: var(--app-muted);
+  background: transparent;
+  cursor: pointer;
+}
+
+.login-page .convite-chip__fechar:hover {
+  color: var(--app-text);
+  background: var(--app-surface-soft);
+}
+
+.login-page .convite-chip__acao:focus-visible,
+.login-page .convite-chip__fechar:focus-visible,
+.login-page .login-rodape .theme-toggle:focus-visible {
+  outline: 2px solid var(--app-focus);
+  outline-offset: 2px;
+}
+
+.login-page .convite-chip__ajuda {
+  max-width: 34ch;
+  margin: 0;
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: center;
+}
+
+/* Computador: duas colunas, com o painel de marketing à esquerda. */
+@media (min-width: 721px) {
+  .login-page {
+    display: grid;
+    min-height: 100dvh;
+    grid-template-columns: minmax(0, 1.05fr) minmax(360px, 0.95fr);
+    gap: 0;
+    padding: 20px;
+  }
+
+  .login-page .login-art {
+    display: flex;
+    width: auto;
+    min-height: 0;
+    padding: clamp(24px, 3vw, 40px);
+    border-radius: var(--login-raio-cartao);
+  }
+
+  .login-page .login-art__brand .brand-mark {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--app-primary) 14%, transparent),
+      0 0 34px color-mix(in srgb, var(--app-primary) 22%, transparent);
+    border-radius: 16px;
+  }
+
+  .login-page .login-signal {
+    border-radius: var(--app-raio-cartao-pequeno, 20px);
+  }
+
+  .login-page .login-art__footnote {
+    display: block;
+  }
+
+  .login-page .login-form-side {
+    width: auto;
+    min-height: 0;
+    padding: 40px clamp(24px, 5vw, 72px) 28px;
+  }
+
+  /* A logo do formulário só aparece no celular; no computador ela está no painel da esquerda. */
+  .login-page .login-brand {
+    display: none;
+  }
+}
+
+/* Celular: o formulário aparece no primeiro olhar e cabe em 360 x 640 sem rolar. */
+@media (max-width: 720px) {
+  .login-page {
+    display: block;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .login-page .login-art {
+    display: none;
+  }
+
+  .login-page .login-form-side {
+    width: auto;
+    min-height: 100dvh;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: max(20px, env(safe-area-inset-top));
+    padding-right: max(20px, env(safe-area-inset-right));
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+    padding-left: max(20px, env(safe-area-inset-left));
+  }
+
+  .login-page .login-form-content {
+    display: flex;
+    width: min(100%, 440px);
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .login-page .login-brand {
+    margin-bottom: 20px;
+  }
+
+  .login-page .login-form-content__eyebrow {
+    display: none;
+  }
+
+  .login-page .login-form-content h1 {
+    margin-top: 0;
+    font-size: 1.75rem;
+  }
+
+  .login-page .login-form-content__intro {
+    margin: 6px 0 20px;
+  }
+
+  .login-page .login-formulario {
+    gap: 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+  }
+
+  .login-page .login-campo {
+    gap: 6px;
+  }
+
+  .login-page .login-rodape {
+    flex: 0 0 auto;
+  }
+}
+
+/* Telas muito baixas: reduz a logo e os espaços para o formulário continuar visível. */
+@media (max-width: 720px) and (max-height: 620px) {
+  .login-page .login-brand::before {
+    width: 140px;
+    height: 140px;
+  }
+
+  .login-page .login-brand .brand-mark {
+    width: 44px;
+    height: 44px;
+    flex-basis: 44px;
+  }
+
+  .login-page .login-brand {
+    margin-bottom: 12px;
+  }
+
+  .login-page .login-form-content__intro {
+    margin-bottom: 14px;
+  }
+}
+
+/* Modo instalado: a área segura já está nos paddings acima; garante o espaço do rodapé. */
+:root[data-modo-instalado="true"] .login-page .login-form-side {
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+/* Preparo do painel, de tela cheia nos dois tamanhos. */
+.preparo {
+  gap: 20px;
+  padding-top: max(24px, env(safe-area-inset-top));
+  padding-right: max(24px, env(safe-area-inset-right));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  padding-left: max(24px, env(safe-area-inset-left));
+  text-align: center;
+}
+
+.preparo .preparo__logo {
+  margin-bottom: 12px;
+}
+
+.preparo .preparo__titulo {
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+}
+
+.preparo .preparo__etapas {
+  gap: 10px;
+}
+
+.preparo .preparo__etapas li {
+  min-height: 24px;
+  text-align: left;
+}
+
+.preparo .preparo__marca {
+  display: inline-grid;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  place-items: center;
+  border: 2px solid var(--app-line);
+  border-radius: 999px;
+  color: var(--app-on-primary);
+}
+
+.preparo .preparo__etapas li[data-situacao="pendente"] {
+  opacity: 0.55;
+}
+
+.preparo .preparo__etapas li[data-situacao="feita"] .preparo__marca {
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+}
+
+.preparo .preparo__etapas li[data-situacao="em_curso"] {
+  color: var(--app-text);
+}
+
+.preparo .preparo__etapas li[data-situacao="em_curso"] .preparo__marca {
+  border-color: var(--app-primary);
+  border-right-color: transparent;
+  animation: estado-carregando-giro 700ms linear infinite;
+}
