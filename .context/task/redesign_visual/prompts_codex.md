@@ -8,7 +8,9 @@ Execução em paralelo: as frentes C, D, E, F e H podem rodar **ao mesmo tempo**
 |---|---|---|
 | 1 | A navegação flutuante (**entregue**), B componentes gráficos (**entregue**), C base visual (em andamento) | nada |
 | 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento), H login (visual) | em paralelo com a C; usam `AnelProgresso` e `BarrasHachuradas` (já commitados) e os tokens de raio da C **com valor padrão** |
-| 3 | G verificação final e documentação | Bloco 2 integrado |
+| 2b | I1 enxugar textos (Configurações, cadastro, Contas, Alterar senha, login) | **pode rodar agora**: arquivos que nenhuma outra frente toca |
+| 2c | I2 enxugar textos (painel, detalhe, análise) | só depois que D, E e F entregarem (mexe nos mesmos arquivos) |
+| 3 | G verificação final e documentação | Blocos 2, 2b e 2c integrados |
 
 ---
 
@@ -203,6 +205,64 @@ Ver telas "Resultado da análise" e "Nova análise" do mockup.
 
 **Pronto quando:** o login no celular mostra o formulário sem rolar e o do computador segue em duas colunas; o botão de mostrar senha funciona e é testado (alterna o `type` e o `aria-pressed`, não envia o formulário); o erro aparece sob a senha sem vazar informação (teste mantido); o preparo usa o `AnelProgresso` e é testado; os três comandos passam.
 **Commit sugerido:** `feat: tela de login e preparo do painel no novo visual`
+
+---
+
+# Bloco 2b e 2c: menos texto
+
+As referências de design quase não têm frase: têm número grande, ícone, um rótulo de uma ou duas palavras e o estado. O app hoje abre quase toda tela com um rótulo pequeno em cima, o título e uma frase explicando a tela, e ainda traz ajuda sob cada campo e descrição sob cada seção. Estas duas frentes **tiram o texto que não muda a decisão do usuário**. É só texto: nada de novas funções, e o comportamento continua o mesmo.
+
+## Regra de texto (vale para I1 e I2)
+
+**Pode ficar visível:**
+- o **título** da tela (uma ou duas palavras: "Nova análise", "Configurações");
+- **rótulos curtos** de campo, botão e filtro (1 a 3 palavras);
+- **números, estados e etiquetas** ("62%", "5 d", "Atenção");
+- **mensagens de erro e de validação**, que aparecem junto do campo com problema;
+- **uma linha curta de consequência** quando a ação afeta algo que o usuário não vê ("Encerra as outras sessões"), colada à ação. Máximo de uma linha no celular (cerca de 40 caracteres).
+
+**Sai da tela:**
+- rótulo pequeno acima do título (*eyebrow*, como "Monitoramento da operação", "Processamento de imagem", "Preferências da conta", "Cadastro de equipamento");
+- frase de descrição sob o título da tela ou da seção ("Prioridades de hoje…", "Cada cartão mostra…");
+- texto de ajuda sob o campo que repete o rótulo ou explica o óbvio;
+- frases que descrevem o que um ícone ou o próprio controle já mostram ("Fundo claro e alto contraste", "A preferência é salva automaticamente");
+- "Ver detalhes", "Carregando…" repetido, "Sem estimativa" por extenso quando um "—" resolve.
+
+**Acessibilidade: o significado não some, só o texto visível.** Toda ajuda que o leitor de tela usa hoje continua existindo, em um elemento visualmente oculto (classe `sr-only` do Tailwind) ligado ao campo por `aria-describedby`, e passa a aparecer na tela só quando o campo está com erro. Todo título de tela continua sendo um `h1`, mesmo quando só o leitor de tela o vê (login). Todo ícone que age sozinho tem `aria-label`.
+
+**Não corte:** mensagens de erro e de validação, avisos de segurança que mudam o que a pessoa faz (por exemplo, "Compartilhe a senha inicial por um canal seguro", encurtada), confirmações de ações destrutivas (excluir) e o texto de estados vazios com ação ("Cadastrar primeira armadilha").
+
+**Testes:** muitos testes conferem frases. Eles só mudam onde o texto mudou de propósito (ajuste a frase esperada) ou onde o texto virou `sr-only` (o teste passa a procurar pelo `aria-describedby` ou pela descrição acessível). Não apague asserções de comportamento.
+
+**No relatório,** traga uma tabela "antes → depois" com cada texto removido ou encurtado, por tela.
+
+## Frente I1: Configurações, cadastro, Contas, Alterar senha e login
+
+**Pode rodar agora, junto com D, F e as demais.** Arquivos que são seus: `frontend/src/pages/ConfiguracoesPage.tsx`, `CadastroArmadilhaPage.tsx`, `ContasPage.tsx`, `AlterarSenhaPage.tsx`, `LoginPage.tsx` (**só os textos e as classes de texto**, sem tocar em `enviar`, `mensagemDeLogin` nem no redirecionamento), `frontend/src/components/FormularioArmadilha.tsx`, `CampoFormulario.tsx`, `CampoFotoArmadilha.tsx`, `SeletorModelo.tsx`, `AcaoExcluirConta.tsx`, `AcaoExcluirArmadilha.tsx` (+ os testes de todos eles) e o novo `frontend/src/estilos/enxuto.css` (já existe, vazio, e já está importado em `main.tsx`).
+
+**Alvos por tela** (o que está hoje → o que deve ficar; use o bom senso para o que não estiver listado e traga tudo no relatório):
+
+- **Configurações.** Fica só o `h1` "Configurações": sem "Preferências da conta" e sem "Ajuste a aparência do TrapSight…". Tema: duas opções lado a lado em cartões arredondados, **só ícone (sol, lua) e nome** ("Claro", "Escuro"), sem "Fundo claro e alto contraste", sem "Superfícies profundas…", sem "Escolha o tema usado…" e sem "A preferência é salva automaticamente…". Mantenha o controle como um grupo de opções acessível (`role="radiogroup"` ou botões com `aria-pressed`). Segurança: some o título "Segurança da conta" e a frase "Atualize sua senha…"; fica uma linha clicável com ícone de cadeado, "Alterar senha" e, como texto secundário, "Encerra as outras sessões".
+- **Nova armadilha / Editar armadilha.** Some "Cadastro de equipamento" e "Informe os dados da armadilha…" (e a versão de edição). O título é "Nova armadilha" ou "Editar armadilha". Ajuda do identificador ("deve ser único e não pode começar ou terminar com espaços") e da data ("A data de hoje é preenchida automaticamente…") viram `sr-only` e só aparecem na tela se o campo estiver com erro. Opção de refil: rótulo "Iniciar o primeiro refil agora" e **uma** linha, "Sem refil ativo não há análises.", no lugar do parágrafo atual. Foto: opções "Padrão do modelo" e "Foto real". Botões: "Cadastrar" (ou "Salvar") e "Cancelar". Mantenha os asteriscos de obrigatório **só** se o campo não for óbvio; o padrão passa a ser marcar com `aria-required` e sem asterisco visível.
+- **Contas.** Título curto; sem descrições de seção. Criar conta: "Defina uma senha inicial. A pessoa deverá trocá-la ao entrar." vira "A pessoa troca a senha ao entrar." e o aviso de sucesso vira "Conta criada. Envie a senha por um canal seguro.". Confirmação de exclusão: mantenha o que descreve a consequência, em uma frase.
+- **Alterar senha.** Sem frase explicando a tela. Mantenha **uma** linha com a regra da senha nova, junto do campo ("8 a 128 caracteres, com letra e número"), porque ela é necessária antes de digitar; e "Encerra as outras sessões" junto do botão.
+- **Login (só os textos).** Remova o subtítulo "Entre para acompanhar as armadilhas". O título "Bem-vindo de volta" passa a ser um `h1` visualmente oculto ("Entrar no TrapSight"): a tela fica com logo, campos e botão. Rótulos "E-mail" e "Senha" sem asterisco. Ajuda: "Esqueceu a senha? Fale com o administrador." Avisos: "Sessão expirada. Entre de novo." e "Sessão encerrada por inatividade."
+
+**Pronto quando:** as telas acima mostram só o que a regra permite; a ajuda removida continua acessível por `aria-describedby`; os testes foram ajustados só onde o texto mudou; e os três comandos passam nos seus arquivos.
+**Commit sugerido:** `feat: telas de configurações, cadastro, contas e login com menos texto`
+
+## Frente I2: painel, detalhe da armadilha e análise (só depois de D, E e F)
+
+**Só comece depois que as frentes D, E e F estiverem commitadas** (confira com `git log`). Ela mexe nos mesmos arquivos delas. Arquivos que são seus: `DashboardPage.tsx`, `CartaoArmadilha.tsx`, `PainelAlertas.tsx`, `ResumoArmadilha.tsx`, `DetalheArmadilhaPage.tsx`, `ResumoRefil.tsx`, `NovaAnalisePage.tsx`, `CabecalhoNovaAnalise.tsx`, `EnvioAnalise.tsx`, `SeletorArmadilha.tsx`, `ResultadoAnalise.tsx`, `BarraProgressoAnalise.tsx`, `ListaAnalises.tsx`, `TrocaRefil.tsx`, `EstadoVazio.tsx` (+ os testes) e `frontend/src/estilos/enxuto.css`.
+
+**Alvos por tela:**
+- **Painel.** Some "Monitoramento da operação", "Visão geral" e "Prioridades de hoje…". Em lugar deles, a saudação **"Olá, {primeiro nome}"**, com o nome de `useAuth().usuario.nome` (se não houver nome, "Início"). Indicadores: mantenha os rótulos curtos ("Armadilhas", "Em atenção", "Trocar agora") e os números. **Fila de ação:** sem ações, não mostre o painel "0 ações · Nenhuma ação necessária hoje"; mostre uma única linha com um ✓ e "Tudo em ordem". Com ações, a lista como hoje. Seção: "Armadilhas" com a contagem em uma etiqueta; some "Cada cartão mostra a leitura mais recente e o prazo até a saturação." **Cartão:** some "Até saturar", "Sem estimativa" e "Ver detalhes"; o prazo vira um número curto ("5 d"; sem estimativa, "—"), e o **cartão inteiro** é o link, com `aria-label` "Ver {identificador}".
+- **Detalhe.** Sem frases de descrição sob títulos de seção. Previsão em uma linha curta ("Troca em 5 d" ou "Sem estimativa" só se precisar). Estados vazios continuam, com a frase mais curta possível e a ação.
+- **Nova análise.** O cabeçalho é só "Nova análise" (sem o rótulo acima e sem "Envie uma foto da superfície adesiva…"). Seletor de armadilha com rótulo curto. Área de foto: ícone, "Escolher foto" e uma linha "JPG ou PNG · até 4 MB". Botão "Analisar". Sem "Preparando envio". **Resultado:** só números, status, a legenda curta da máscara ("Área coberta") e a versão do modelo; nenhuma frase explicativa.
+- Em todas: onde o texto virou `sr-only`, mantenha-o acessível.
+
+**Pronto quando:** painel, detalhe e análise seguem a regra de texto, a saudação usa o nome do usuário, o cartão inteiro é um link acessível, e os três comandos passam nos seus arquivos.
+**Commit sugerido:** `feat: painel, detalhe e análise com menos texto`
 
 ---
 
