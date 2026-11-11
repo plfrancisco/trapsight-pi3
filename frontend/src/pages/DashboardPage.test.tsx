@@ -126,7 +126,7 @@ describe('DashboardPage', () => {
     expect(screen.getByText('Nenhuma ação necessária hoje.')).toBeVisible()
   })
 
-  it('exibe armadilha sem refil ativo sem percentual ou estimativa', async () => {
+  it('exibe armadilha sem leitura sem percentual ou estimativa', async () => {
     vi.mocked(listArmadilhas).mockResolvedValue([
       buildArmadilha({
         id: 'arm-1',
@@ -144,12 +144,12 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     const artigo = await screen.findByRole('article')
-    expect(within(artigo).getByText('Sem refil ativo')).toBeVisible()
-    expect(within(artigo).queryByText('Saturação do refil')).not.toBeInTheDocument()
+    expect(within(artigo).getByText('Sem leitura')).toBeVisible()
+    expect(within(artigo).getByRole('img', { name: 'Sem leitura de saturação para ARM-SEM-REFIL' })).toBeVisible()
     expect(within(artigo).queryByText('Sem estimativa')).not.toBeInTheDocument()
   })
 
-  it('indica armadilha com refil ativo e nenhuma análise sem mostrar percentual', async () => {
+  it('indica armadilha sem leitura quando não há análise para o refil ativo', async () => {
     vi.mocked(listArmadilhas).mockResolvedValue([
       buildArmadilha({
         id: 'arm-1',
@@ -166,7 +166,7 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     const artigo = await screen.findByRole('article')
-    expect(within(artigo).getByText('Sem análises neste refil')).toBeVisible()
+    expect(within(artigo).getByText('Sem leitura')).toBeVisible()
     expect(within(artigo).queryByText('Estimativa: Sem estimativa')).not.toBeInTheDocument()
     expect(within(artigo).queryByText('Saturação do refil')).not.toBeInTheDocument()
   })
@@ -179,7 +179,7 @@ describe('DashboardPage', () => {
 
     const artigo = await screen.findByRole('article')
     expect(within(artigo).getByText('Sem estimativa')).toBeVisible()
-    expect(within(artigo).getByText('100,00%')).toBeVisible()
+    expect(within(artigo).getByRole('img', { name: 'Saturação do refil 100,00%' })).toBeVisible()
   })
 
   it('permite repetir o carregamento depois de uma falha', async () => {
@@ -201,7 +201,7 @@ describe('DashboardPage', () => {
     expect(listArmadilhas).toHaveBeenCalledTimes(2)
   })
 
-  it('calcula a média na escala de saturação só das armadilhas com leitura', async () => {
+  it('calcula a média de saturação somente com as armadilhas que têm leitura', async () => {
     vi.mocked(listArmadilhas).mockResolvedValue([
       buildArmadilha({ id: 'arm-1', identificador: 'ARM-001', percentual_atual: 5 }),
       buildArmadilha({ id: 'arm-2', identificador: 'ARM-002', percentual_atual: 10 }),
@@ -217,8 +217,9 @@ describe('DashboardPage', () => {
 
     renderDashboard()
 
-    expect(await screen.findByText('30%')).toBeVisible()
-    expect(screen.getByText('em 2 armadilhas com leitura')).toBeVisible()
+    expect(await screen.findByRole('img', { name: 'Saturação média 30%' })).toBeVisible()
+    expect(screen.getByText('2 leituras')).toBeVisible()
+    expect(screen.getByRole('region', { name: 'Resumo das armadilhas' })).toHaveTextContent('3')
   })
 
   it('filtra armadilhas por identificador sem alterar a resposta da API', async () => {
@@ -231,6 +232,52 @@ describe('DashboardPage', () => {
 
     expect(await screen.findByRole('heading', { name: 'ARM-002', level: 3 })).toBeVisible()
     expect(screen.queryByRole('heading', { name: 'ARM-001', level: 3 })).not.toBeInTheDocument()
-    expect(screen.getByText('1 correspondência na busca')).toBeVisible()
+    const resumo = screen.getByRole('region', { name: 'Resumo das armadilhas' })
+    expect(within(resumo).getByText('Armadilhas').parentElement).toHaveTextContent('1')
+  })
+
+  it('filtra a lista por status e conserva a seleção acessível', async () => {
+    vi.mocked(listArmadilhas).mockResolvedValue([
+      buildArmadilha({ id: 'arm-1', identificador: 'ARM-OK', status: 'ok' }),
+      buildArmadilha({ id: 'arm-2', identificador: 'ARM-ATENCAO', status: 'atencao' }),
+      buildArmadilha({ id: 'arm-3', identificador: 'ARM-TROCAR', status: 'trocar' }),
+    ])
+    renderDashboard()
+
+    await screen.findByRole('heading', { name: 'ARM-OK', level: 3 })
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar' }))
+
+    expect(screen.getByRole('button', { name: 'Trocar' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('heading', { name: 'ARM-TROCAR', level: 3 })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'ARM-OK', level: 3 })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'ARM-ATENCAO', level: 3 })).not.toBeInTheDocument()
+  })
+
+  it('combina o filtro de status com a busca por texto', async () => {
+    vi.mocked(listArmadilhas).mockResolvedValue([
+      buildArmadilha({ id: 'arm-2', identificador: 'ARM-002', status: 'atencao' }),
+      buildArmadilha({ id: 'arm-3', identificador: 'ARM-003', status: 'trocar' }),
+    ])
+    renderDashboard('00')
+
+    await screen.findByRole('heading', { name: 'ARM-002', level: 3 })
+    fireEvent.click(screen.getByRole('button', { name: 'Atenção' }))
+
+    expect(screen.getByRole('heading', { name: 'ARM-002', level: 3 })).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'ARM-003', level: 3 })).not.toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Filtrar armadilhas por status' })).toBeVisible()
+  })
+
+  it('informa quando o filtro de status não tem resultados', async () => {
+    vi.mocked(listArmadilhas).mockResolvedValue([
+      buildArmadilha({ id: 'arm-1', identificador: 'ARM-ATENCAO', status: 'atencao' }),
+    ])
+    renderDashboard()
+
+    await screen.findByRole('heading', { name: 'ARM-ATENCAO', level: 3 })
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar' }))
+
+    expect(screen.getByRole('status')).toHaveTextContent('Nenhuma armadilha nesse filtro.')
+    expect(screen.queryByRole('heading', { name: 'ARM-ATENCAO', level: 3 })).not.toBeInTheDocument()
   })
 })

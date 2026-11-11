@@ -1,13 +1,13 @@
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { useOutletContext } from 'react-router'
 import Botao from '../components/Botao'
 import CartaoArmadilha from '../components/CartaoArmadilha'
 import LinkBotao from '../components/LinkBotao'
 import MensagemErro from '../components/MensagemErro'
 import PainelAlertas from '../components/PainelAlertas'
+import ResumoArmadilha from '../components/ResumoArmadilha'
 import { useCarregamento } from '../hooks/useCarregamento'
 import { CHAVE_ARMADILHAS } from '../lib/cacheLocal'
-import { indiceSaturacao } from '../lib/saturacao'
 import { ApiError } from '../services/erros'
 import { listArmadilhas } from '../services/armadilhas'
 import type { ArmadilhaLista } from '../services/tipos'
@@ -22,31 +22,7 @@ interface ContextoBuscaDashboard {
   termoBusca?: string
 }
 
-interface IndicadorProps {
-  label: string
-  valor: string | number
-  detalhe: string
-  tipo: 'total' | 'media' | 'atencao' | 'trocar'
-  urgente?: boolean
-}
-
-function formatarMediaSaturacao(valor: number): string {
-  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 }).format(valor) + '%'
-}
-
-/** Exibe um valor do conjunto filtrado, sem tendência ou comparação presumida. */
-function Indicador({ label, valor, detalhe, tipo, urgente = false }: IndicadorProps) {
-  return (
-    <div
-      className={`metric-card metric-card--${tipo}`}
-      data-urgente={urgente ? 'true' : undefined}
-    >
-      <dt className="metric-card__label">{label}</dt>
-      <dd className="metric-card__value">{valor}</dd>
-      <p className="metric-card__detail">{detalhe}</p>
-    </div>
-  )
-}
+type FiltroStatus = 'todas' | 'atencao' | 'trocar'
 
 function filtrarArmadilhas(armadilhas: ArmadilhaLista[], termo: string): ArmadilhaLista[] {
   const busca = termo.trim().toLocaleLowerCase('pt-BR')
@@ -75,21 +51,11 @@ export default function DashboardPage() {
   const falhaAoAtualizar = erro !== null && dados !== null
   const contextoBusca = useOutletContext<ContextoBuscaDashboard | null>()
   const termoBusca = contextoBusca?.termoBusca ?? ''
-  const armadilhasVisiveis = dados === null ? [] : filtrarArmadilhas(dados, termoBusca)
-  const totalAtencao = armadilhasVisiveis.filter((item) => item.status === 'atencao').length
-  const totalTroca = armadilhasVisiveis.filter((item) => item.status === 'trocar').length
-  const leituras = armadilhasVisiveis.filter(
-    (item) => item.refil_ativo !== null && item.percentual_atual !== null,
-  )
-  const saturacaoMedia = leituras.length
-    ? formatarMediaSaturacao(
-        leituras.reduce(
-          (soma, item) => soma + indiceSaturacao(item.percentual_atual!, item.limiar_trocar),
-          0,
-        ) / leituras.length,
-      )
-    : '—'
-  const valorIndisponivel = dados === null
+  const [filtroStatus, setFiltroStatus] = useState<FiltroStatus>('todas')
+  const armadilhasDaBusca = dados === null ? [] : filtrarArmadilhas(dados, termoBusca)
+  const armadilhasVisiveis = filtroStatus === 'todas'
+    ? armadilhasDaBusca
+    : armadilhasDaBusca.filter((armadilha) => armadilha.status === filtroStatus)
 
   return (
     <div className="dashboard-page page-stack">
@@ -101,38 +67,10 @@ export default function DashboardPage() {
         </p>
       </header>
 
-      <dl aria-label="Resumo das armadilhas" className="metric-grid">
-        <Indicador
-          detalhe={termoBusca.trim()
-            ? `${armadilhasVisiveis.length} ${armadilhasVisiveis.length === 1 ? 'correspondência' : 'correspondências'} na busca`
-            : 'em acompanhamento'}
-          label="Armadilhas"
-          tipo="total"
-          valor={valorIndisponivel ? '—' : armadilhasVisiveis.length}
-        />
-        <Indicador
-          detalhe={leituras.length ? `em ${leituras.length} armadilhas com leitura` : 'sem leitura atual'}
-          label="Saturação média"
-          tipo="media"
-          valor={valorIndisponivel ? '—' : saturacaoMedia}
-        />
-        <Indicador
-          detalhe="pedem uma verificação"
-          label="Em atenção"
-          tipo="atencao"
-          valor={valorIndisponivel ? '—' : totalAtencao}
-        />
-        <Indicador
-          detalhe="troca indicada"
-          label="Trocar agora"
-          tipo="trocar"
-          urgente={!valorIndisponivel && totalTroca > 0}
-          valor={valorIndisponivel ? '—' : totalTroca}
-        />
-      </dl>
+      <ResumoArmadilha armadilhas={dados === null ? null : armadilhasDaBusca} />
 
       <PainelAlertas
-        armadilhas={dados === null ? null : armadilhasVisiveis}
+        armadilhas={dados === null ? null : armadilhasDaBusca}
         carregando={carregandoSemDados}
         erro={erroBloqueante}
         instanteReferencia={new Date()}
@@ -159,6 +97,24 @@ export default function DashboardPage() {
                 : `${armadilhasVisiveis.length} armadilhas`}
             </span>
           ) : null}
+        </div>
+
+        <div aria-label="Filtrar armadilhas por status" className="dashboard-filters" role="group">
+          {([
+            ['todas', 'Todas'],
+            ['atencao', 'Atenção'],
+            ['trocar', 'Trocar'],
+          ] as const).map(([valor, rotulo]) => (
+            <button
+              aria-pressed={filtroStatus === valor}
+              className="dashboard-filter"
+              key={valor}
+              onClick={() => setFiltroStatus(valor)}
+              type="button"
+            >
+              {rotulo}
+            </button>
+          ))}
         </div>
 
         {carregandoSemDados ? (
@@ -206,7 +162,13 @@ export default function DashboardPage() {
           </section>
         ) : null}
 
-        {dados && dados.length > 0 && armadilhasVisiveis.length === 0 ? (
+        {armadilhasDaBusca.length > 0 && armadilhasVisiveis.length === 0 && filtroStatus !== 'todas' ? (
+          <p className="empty-state-panel" role="status">
+            Nenhuma armadilha nesse filtro.
+          </p>
+        ) : null}
+
+        {dados && dados.length > 0 && armadilhasDaBusca.length === 0 && termoBusca.trim() ? (
           <p className="empty-state-panel" role="status">
             Nenhuma armadilha encontrada para “{termoBusca.trim()}”.
           </p>

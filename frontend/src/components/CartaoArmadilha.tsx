@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
-import { formatDataHora, formatDiasAteSaturar } from '../lib/formatacao'
+import AnelProgresso from './AnelProgresso'
+import { formatDiasAteSaturar } from '../lib/formatacao'
 import { formatIndiceSaturacao, indiceSaturacao } from '../lib/saturacao'
 import type { ArmadilhaLista } from '../services/tipos'
 import FotoArmadilha from './FotoArmadilha'
@@ -9,20 +10,24 @@ interface CartaoArmadilhaProps {
   armadilha: ArmadilhaLista
 }
 
-const RAIO_MEDIDOR = 22
-const COMPRIMENTO_MEDIDOR = 2 * Math.PI * RAIO_MEDIDOR
+function percentualCompacto(percentual: number | null, limiar: number): string {
+  if (percentual === null) return '—'
+  const indice = indiceSaturacao(percentual, limiar)
+  return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(indice)}%`
+}
 
-/** Resume identificação visual, saturação e prazo recebido para a armadilha. */
+/** Apresenta o estado do refil e mantém o cartão como atalho para o detalhe. */
 export default function CartaoArmadilha({ armadilha }: CartaoArmadilhaProps) {
-  const semRefil = armadilha.refil_ativo === null
-  const semAnalise = armadilha.ultima_analise_em === null
-  const temLeitura = armadilha.percentual_atual !== null && !semRefil && !semAnalise
-  const indice = armadilha.percentual_atual !== null && !semRefil && !semAnalise
-    ? indiceSaturacao(armadilha.percentual_atual, armadilha.limiar_trocar)
+  const temLeitura = armadilha.refil_ativo !== null &&
+    armadilha.percentual_atual !== null &&
+    armadilha.ultima_analise_em !== null
+  const saturacao = temLeitura
+    ? indiceSaturacao(armadilha.percentual_atual!, armadilha.limiar_trocar)
     : 0
-  const indiceFormatado = armadilha.percentual_atual !== null && !semRefil && !semAnalise
-    ? formatIndiceSaturacao(armadilha.percentual_atual, armadilha.limiar_trocar)
+  const rotuloSaturacao = temLeitura
+    ? percentualCompacto(armadilha.percentual_atual, armadilha.limiar_trocar)
     : '—'
+  const estado = armadilha.status ?? 'neutro'
   const localizacao = armadilha.localizacao ?? 'Localização não informada'
 
   return (
@@ -53,53 +58,30 @@ export default function CartaoArmadilha({ armadilha }: CartaoArmadilhaProps) {
               </h3>
               <p className="trap-card__location" title={localizacao}>{localizacao}</p>
             </div>
-            {!semRefil && armadilha.status ? <StatusBadge status={armadilha.status} /> : null}
+            {armadilha.status ? <StatusBadge status={armadilha.status} /> : null}
           </div>
 
           <div className="trap-card__reading">
-            <div
-              aria-label={temLeitura
-                ? `Índice de saturação ${indiceFormatado}`
+            <AnelProgresso
+              descricao={temLeitura
+                ? `Saturação do refil ${formatIndiceSaturacao(armadilha.percentual_atual, armadilha.limiar_trocar)}`
                 : `Sem leitura de saturação para ${armadilha.identificador}`}
-              className={`trap-card__gauge${armadilha.status ? ` trap-card__gauge--${armadilha.status}` : ''}${temLeitura ? '' : ' trap-card__gauge--empty'}`}
-              role="img"
-            >
-              <svg aria-hidden="true" fill="none" viewBox="0 0 56 56">
-                <circle className="trap-card__gauge-track" cx="28" cy="28" r={RAIO_MEDIDOR} />
-                <circle
-                  className="trap-card__gauge-value"
-                  cx="28"
-                  cy="28"
-                  r={RAIO_MEDIDOR}
-                  style={temLeitura ? {
-                    strokeDasharray: `${COMPRIMENTO_MEDIDOR} ${COMPRIMENTO_MEDIDOR}`,
-                    strokeDashoffset: COMPRIMENTO_MEDIDOR * (1 - indice / 100),
-                  } : undefined}
-                />
-              </svg>
-              <span className="trap-card__gauge-label">{indiceFormatado}</span>
-            </div>
-
+              estado={temLeitura ? estado : 'neutro'}
+              rotulo={rotuloSaturacao}
+              tamanho={52}
+              espessura={6}
+              valor={saturacao}
+            />
             <div className="trap-card__reading-copy">
-              {semRefil ? (
-                <p className="trap-card__notice">Sem refil ativo</p>
-              ) : semAnalise ? (
-                <p className="trap-card__notice">Sem análises neste refil</p>
-              ) : !temLeitura ? (
-                <p className="trap-card__notice">Saturação indisponível</p>
-              ) : (
+              {temLeitura ? (
                 <>
                   <p className="trap-card__forecast-label">Até saturar</p>
                   <p className="trap-card__forecast-value">
                     {formatDiasAteSaturar(armadilha.dias_ate_saturar)}
                   </p>
-                  <p className="trap-card__last-read">
-                    Última análise{' '}
-                    <time dateTime={armadilha.ultima_analise_em ?? undefined}>
-                      {formatDataHora(armadilha.ultima_analise_em!)}
-                    </time>
-                  </p>
                 </>
+              ) : (
+                <p className="trap-card__notice">Sem leitura</p>
               )}
             </div>
           </div>

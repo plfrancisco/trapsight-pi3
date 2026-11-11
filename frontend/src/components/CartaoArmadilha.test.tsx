@@ -29,21 +29,21 @@ const renderCartao = (armadilha: ArmadilhaLista) =>
   )
 
 describe('CartaoArmadilha', () => {
-  it('mostra a medição da API, o status, a estimativa e a data da análise', () => {
+  it('mostra o mini-anel, o status, a previsão e o atalho para o detalhe', () => {
     renderCartao(armadilhaBase)
 
-    expect(screen.getByRole('img', { name: 'Índice de saturação 100,00%' })).toBeVisible()
+    expect(screen.getByRole('img', { name: 'Saturação do refil 100,00%' })).toBeVisible()
     expect(screen.getByText('Atenção')).toBeVisible()
     expect(screen.getByText('Atenção').closest('dl')).toBeNull()
+    expect(screen.getByText('Até saturar')).toBeVisible()
     expect(screen.getByText('Sem estimativa')).toBeVisible()
-    expect(screen.getByText(/Última análise/)).toBeVisible()
     expect(screen.getByRole('link', { name: 'Ver detalhes da armadilha ARM-001' })).toHaveAttribute(
       'href',
       '/armadilhas/arm-1',
     )
   })
 
-  it('não mostra percentual nem estimativa quando não há refil ativo', () => {
+  it('mostra o anel neutro e “Sem leitura” quando não há refil ativo', () => {
     renderCartao({
       ...armadilhaBase,
       refil_ativo: null,
@@ -56,13 +56,13 @@ describe('CartaoArmadilha', () => {
       ultima_analise_em: null,
     })
 
-    expect(screen.getByText('Sem refil ativo')).toBeVisible()
+    expect(screen.getByText('Sem leitura')).toBeVisible()
     expect(screen.getByRole('img', { name: 'Sem leitura de saturação para ARM-001' })).toBeVisible()
     expect(screen.queryByText('Sem estimativa')).not.toBeInTheDocument()
     expect(screen.queryByText('Atenção')).not.toBeInTheDocument()
   })
 
-  it('indica ausência de análises sem exibir percentual', () => {
+  it('não exibe uma previsão quando a leitura do refil está ausente', () => {
     renderCartao({
       ...armadilhaBase,
       percentual_atual: null,
@@ -74,8 +74,8 @@ describe('CartaoArmadilha', () => {
       ultima_analise_em: null,
     })
 
-    expect(screen.getByText('Sem análises neste refil')).toBeVisible()
-    expect(screen.queryByText('Estimativa: Sem estimativa')).not.toBeInTheDocument()
+    expect(screen.getByText('Sem leitura')).toBeVisible()
+    expect(screen.queryByText('Até saturar')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Sem leitura de saturação para ARM-001' })).toBeVisible()
   })
 
@@ -105,9 +105,9 @@ describe('CartaoArmadilha', () => {
     [10, '40,00%'],
     [20, '80,00%'],
     [25, '100,00%'],
-  ])('mostra a cobertura %s como saturação %s', (cobertura, esperado) => {
+  ])('converte cobertura %s em saturação %s', (cobertura, esperado) => {
     renderCartao({ ...armadilhaBase, percentual_atual: cobertura })
 
-    expect(screen.getByRole('img', { name: `Índice de saturação ${esperado}` })).toBeVisible()
+    expect(screen.getByRole('img', { name: `Saturação do refil ${esperado}` })).toBeVisible()
   })
 })
