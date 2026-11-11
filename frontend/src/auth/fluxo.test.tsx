@@ -121,7 +121,7 @@ describe('fluxo de acesso', () => {
     montar('/')
     await screen.findByRole('heading', { name: 'Alterar senha', level: 1 })
     await sairPelaConta(userEvent.setup())
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
   })
 
   it('recusa URL de Contas ao operador sem carregar contas', async () => {
@@ -146,7 +146,7 @@ describe('fluxo de acesso', () => {
 
     montar('/armadilhas/arm-1?aba=grafico')
 
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
     expect(local()).toBe('/login')
     expect(screen.queryByRole('heading', { name: 'Detalhe da armadilha' })).not.toBeInTheDocument()
     expect(listArmadilhas).not.toHaveBeenCalled()
@@ -172,7 +172,7 @@ describe('fluxo de acesso', () => {
     const pessoa = userEvent.setup()
 
     montar('/analises/nova?armadilha=arm-1')
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('button', { name: 'Entrar' })
     await pessoa.type(screen.getByLabelText(/E-mail/), 'ana@exemplo.com')
     await pessoa.type(screen.getByLabelText(/Senha/), 'uma senha bem longa')
     await pessoa.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -195,7 +195,7 @@ describe('fluxo de acesso', () => {
 
     montar('/rota-que-nao-existe')
 
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
     expect(screen.queryByText('Página não encontrada')).not.toBeInTheDocument()
   })
 
@@ -206,7 +206,7 @@ describe('fluxo de acesso', () => {
     await screen.findByRole('heading', { name: 'Nova análise', level: 1 })
     act(() => notificarSessaoExpirada())
 
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
     expect(screen.getByRole('status')).toHaveTextContent('Sua sessão expirou. Entre novamente.')
     expect(local()).toBe('/login')
   })
@@ -220,7 +220,7 @@ describe('fluxo de acesso', () => {
     await screen.findByRole('heading', { name: 'Visão geral', level: 1 })
     await sairPelaConta(pessoa)
 
-    expect(await screen.findByRole('heading', { name: 'Entre no TrapSight' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
     expect(screen.queryByText(/expirou/)).not.toBeInTheDocument()
   })
 
@@ -233,7 +233,7 @@ describe('fluxo de acesso', () => {
     montar('/analises/nova')
     await screen.findByRole('heading', { name: 'Nova análise', level: 1 })
     await sairPelaConta(pessoa)
-    await screen.findByRole('heading', { name: 'Entre no TrapSight' })
+    await screen.findByRole('button', { name: 'Entrar' })
     await pessoa.type(screen.getByLabelText(/E-mail/), 'ana@exemplo.com')
     await pessoa.type(screen.getByLabelText(/Senha/), 'uma senha bem longa')
     await pessoa.click(screen.getByRole('button', { name: 'Entrar' }))
