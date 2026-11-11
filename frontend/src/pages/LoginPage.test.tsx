@@ -10,8 +10,15 @@ vi.mock('../services/auth', () => ({
   changeSenha: vi.fn(),
 }))
 
+vi.mock('../lib/preparoPainel', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../lib/preparoPainel')>()),
+  prepararPainel: vi.fn().mockResolvedValue(undefined),
+  aquecerGraficosOcioso: vi.fn(() => () => undefined),
+}))
+
 import AuthProvider from '../auth/AuthProvider'
 import * as api from '../services/auth'
+import { estadoInicialDoPreparo, prepararPainel } from '../lib/preparoPainel'
 import { ApiError } from '../services/erros'
 import LoginPage from './LoginPage'
 
@@ -120,6 +127,28 @@ describe('LoginPage', () => {
     await waitFor(() =>
       expect(api.login).toHaveBeenCalledWith('ana@exemplo.com', '  senha com espaços  '),
     )
+    expect(await screen.findByText('Página inicial')).toBeVisible()
+  })
+
+  it('mostra "Preparando seu painel" enquanto o painel é preparado e só então segue', async () => {
+    vi.mocked(api.login).mockResolvedValue({ usuario, csrf_token: 'c' })
+    let terminarPreparo: () => void = () => undefined
+    vi.mocked(prepararPainel).mockImplementationOnce(
+      (aoAvancar) =>
+        new Promise<void>((resolver) => {
+          aoAvancar(estadoInicialDoPreparo())
+          terminarPreparo = resolver
+        }),
+    )
+
+    montar()
+    await preencher('ana@exemplo.com', 'senha longa o bastante')
+
+    expect(await screen.findByRole('heading', { name: 'Preparando seu painel' })).toBeVisible()
+    expect(screen.queryByLabelText(/E-mail/)).not.toBeInTheDocument()
+
+    act(() => terminarPreparo())
+
     expect(await screen.findByText('Página inicial')).toBeVisible()
   })
 

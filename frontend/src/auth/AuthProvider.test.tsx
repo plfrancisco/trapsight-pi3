@@ -9,8 +9,15 @@ vi.mock('../services/auth', () => ({
   changeSenha: vi.fn(),
 }))
 
+vi.mock('../lib/preparoPainel', async (importarOriginal) => ({
+  ...(await importarOriginal<typeof import('../lib/preparoPainel')>()),
+  prepararPainel: vi.fn().mockResolvedValue(undefined),
+  aquecerGraficosOcioso: vi.fn(() => () => undefined),
+}))
+
 import { CHAVE_ATIVIDADE, CHAVE_SESSAO, gravarCache, lerCache } from '../lib/cacheLocal'
 import { registrarAtividade } from '../lib/inatividade'
+import { estadoInicialDoPreparo, prepararPainel } from '../lib/preparoPainel'
 import * as api from '../services/auth'
 import { ApiError } from '../services/erros'
 import { limparCsrf, notificarSessaoExpirada, obterCsrf } from '../services/sessao'
@@ -26,6 +33,7 @@ function Sonda() {
       <p data-testid="estado">{auth.estado}</p>
       <p data-testid="usuario">{auth.usuario?.email ?? 'ninguem'}</p>
       <p data-testid="motivo">{auth.motivoSaida ?? 'nenhum'}</p>
+      <p data-testid="preparo">{auth.preparo ? auth.preparo.percentual : 'nenhum'}</p>
       <button onClick={() => void auth.login('ana@exemplo.com', 'senha longa o bastante').catch(() => undefined)} type="button">
         entrar
       </button>
@@ -329,6 +337,33 @@ describe('AuthProvider: cache local e inatividade', () => {
     await waitFor(() => expect(estado()).toBe('anonimo'))
     expect(lerCache(CHAVE_SESSAO)).toBeNull()
     expect(lerCache('armadilhas')).toBeNull()
+  })
+
+  it('mostra o preparo do painel ao entrar e só autentica quando ele termina', async () => {
+    vi.mocked(api.getSessao).mockRejectedValue(new ApiError('NAO_AUTENTICADO', 'x', 401))
+    vi.mocked(api.login).mockResolvedValue({ usuario, csrf_token: 'csrf-8' })
+    let terminarPreparo: () => void = () => undefined
+    vi.mocked(prepararPainel).mockImplementationOnce(
+      (aoAvancar) =>
+        new Promise<void>((resolver) => {
+          aoAvancar(estadoInicialDoPreparo())
+          terminarPreparo = resolver
+        }),
+    )
+    const usuarioEvento = userEvent.setup()
+    montar()
+    await waitFor(() => expect(estado()).toBe('anonimo'))
+
+    await usuarioEvento.click(screen.getByRole('button', { name: 'entrar' }))
+
+    await waitFor(() => expect(screen.getByTestId('preparo')).toHaveTextContent('33'))
+    expect(estado()).toBe('anonimo')
+    expect(obterCsrf()).toBe('csrf-8')
+
+    act(() => terminarPreparo())
+
+    await waitFor(() => expect(estado()).toBe('autenticado'))
+    expect(screen.getByTestId('preparo')).toHaveTextContent('nenhum')
   })
 
   it('apaga o cache de outra conta ao entrar', async () => {

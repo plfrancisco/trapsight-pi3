@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { EstadoPreparo } from '../lib/preparoPainel'
 import type { Usuario } from '../services/tipos'
 
 /** Situação da autenticação do aplicativo. */
@@ -14,6 +15,8 @@ export interface AuthContextoValor {
   estado: EstadoAuth
   usuario: Usuario | null
   motivoSaida: MotivoSaida
+  /** Preenchido entre a senha aceita e a abertura do painel; `null` fora desse intervalo. */
+  preparo: EstadoPreparo | null
   login: (email: string, senha: string) => Promise<void>
   logout: () => Promise<void>
   changeSenha: (senhaAtual: string, senhaNova: string) => Promise<void>

@@ -22,8 +22,8 @@ describe('manifesto e metadados da PWA', () => {
       start_url: '/',
       scope: '/',
       display: 'standalone',
-      theme_color: '#0a5c66',
-      background_color: '#f5f7f6',
+      theme_color: '#0a1316',
+      background_color: '#0a1316',
     })
     expect(manifesto.description.trim().length).toBeGreaterThan(0)
   })
@@ -53,5 +53,18 @@ describe('manifesto e metadados da PWA', () => {
     expect(html).toContain('<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"')
     expect(html).toContain('name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)"')
     expect(html).toContain('name="theme-color" content="#0a1316" media="(prefers-color-scheme: dark)"')
+  })
+
+  it('traz a tela de abertura dentro de #root e o ícone SVG da aba, sem script embutido', () => {
+    const html = readFileSync(resolve(diretorioFrontend, 'index.html'), 'utf8')
+    const raiz = html.slice(html.indexOf('<div id="root">'), html.indexOf('</body>'))
+
+    expect(raiz).toContain('class="abertura"')
+    expect(html).toContain('<link rel="icon" type="image/svg+xml" href="/icons/favicon.svg"')
+    expect(html).toContain('<script src="/tema-inicial.js"></script>')
+    // A CSP só aceita scripts do próprio site: nada de JavaScript dentro do HTML.
+    expect(html.match(/<script(?![^>]*\bsrc=)[^>]*>/g)).toBeNull()
+    expect(existsSync(resolve(diretorioFrontend, 'public', 'tema-inicial.js'))).toBe(true)
+    expect(existsSync(resolve(diretorioFrontend, 'public', 'icons', 'favicon.svg'))).toBe(true)
   })
 })

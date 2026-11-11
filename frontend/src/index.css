@@ -1,4 +1,13 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600;700&family=Sora:wght@500;600&display=swap");
+/* Fontes dentro do app (só o subconjunto latin): sem requisição externa, funcionam offline e cabem na CSP. */
+@import "@fontsource/sora/latin-500.css";
+@import "@fontsource/sora/latin-600.css";
+@import "@fontsource/public-sans/latin-400.css";
+@import "@fontsource/public-sans/latin-500.css";
+@import "@fontsource/public-sans/latin-600.css";
+@import "@fontsource/public-sans/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-400.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
 @import "tailwindcss";
 
 @theme {
@@ -5440,4 +5449,91 @@ html { scroll-padding-block: 24px 112px; }
 /* Toque nos botões responde na hora. */
 .app-main button:not(:disabled):active {
   transform: scale(0.98);
+}
+
+/* Logo Mosca T: o símbolo já é um quadrado arredondado com degradê, sem moldura nem fundo extra. */
+.app-shell--compact .sidebar-brand .brand-mark {
+  border-radius: 0;
+  background: transparent;
+}
+
+.app-shell--compact .sidebar-brand .brand-mark__symbol {
+  width: 32px;
+  height: 32px;
+}
+
+/* Preparo do painel depois do login: versão mínima, que a frente do login visual refina. */
+.preparo {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  color: var(--app-text);
+  background: var(--app-bg);
+  animation: estado-carregando-entrada 200ms ease-out backwards;
+}
+
+.preparo__titulo {
+  margin: 0;
+  font-family: var(--app-font-heading);
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.preparo__trilho {
+  width: min(260px, 70vw);
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--app-surface-soft);
+}
+
+.preparo__barra {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--app-primary);
+  transition: width 300ms ease-out;
+}
+
+.preparo__etapas {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.preparo__etapas li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--app-muted);
+}
+
+.preparo__marca {
+  width: 18px;
+  height: 18px;
+  box-sizing: border-box;
+  border: 2px solid var(--app-line);
+  border-radius: 999px;
+}
+
+.preparo__etapas li[data-situacao="feita"] {
+  color: var(--app-text);
+}
+
+.preparo__etapas li[data-situacao="feita"] .preparo__marca {
+  border-color: var(--app-primary);
+  background: var(--app-primary);
+}
+
+.preparo__etapas li[data-situacao="em_curso"] .preparo__marca {
+  border-color: var(--app-primary);
+  border-right-color: transparent;
+  animation: estado-carregando-giro 700ms linear infinite;
 }

@@ -9,8 +9,8 @@ export const pwaManifest = {
   start_url: '/',
   scope: '/',
   display: 'standalone',
-  theme_color: '#0a5c66',
-  background_color: '#f5f7f6',
+  theme_color: '#0a1316',
+  background_color: '#0a1316',
   icons: [
     {
       src: '/icons/icon-192.png',

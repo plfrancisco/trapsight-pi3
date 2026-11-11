@@ -11,12 +11,13 @@ import { mensagemDeLogin } from '../lib/autenticacao'
 import { destinoDoEstado } from '../lib/destino'
 import { useTema } from '../hooks/useTema'
 import ConviteInstalacao from '../components/ConviteInstalacao'
+import PreparandoPainel from '../components/PreparandoPainel'
 
 /** Autentica o usuário e o leva ao destino que ele tentava acessar.
  * @returns A tela de login, ou o redirecionamento quando já há sessão.
  */
 export default function LoginPage() {
-  const { ativa, estado, motivoSaida, login } = useAuth()
+  const { ativa, estado, motivoSaida, preparo, login } = useAuth()
   const { tema, alternarTema } = useTema()
   const localizacao = useLocation()
   const referenciaSenha = useRef<HTMLInputElement>(null)
@@ -27,6 +28,9 @@ export default function LoginPage() {
   if (!ativa || estado === 'autenticado') {
     return <Navigate replace to={destinoDoEstado(localizacao.state)} />
   }
+
+  // Senha aceita: mostra o preparo do painel até ele ter o que exibir.
+  if (preparo) return <PreparandoPainel estado={preparo} />
 
   async function enviar(evento: FormEvent<HTMLFormElement>) {
     evento.preventDefault()

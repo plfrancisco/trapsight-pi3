@@ -9,6 +9,7 @@ Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git
 ### Adicionado
 
 - **Manifesto e ícones da PWA**, com `vite-plugin-pwa` 2.0.0: instalação standalone, ícones de 192 e 512 px, *maskable*, ícone da Apple e cores por tema nos metadados da página.
+- **Pré-carregamento:** as fontes (Sora, Public Sans e IBM Plex Mono) passam a vir do próprio app, sem o Google Fonts: sem requisição externa, funcionam offline, entram no precache e cabem na CSP. Depois da senha aceita, a tela **"Preparando seu painel"** carrega a lista de armadilhas e o código dos gráficos em paralelo (até 2,5 s) e o painel abre já completo. Com sessão, o código dos gráficos também é baixado em segundo plano, e o detalhe da armadilha abre na hora.
 - **Abertura rápida com cache local:** o aplicativo abre já logado e com a última lista de armadilhas, atualizando por baixo ("Atualizando…"). Guarda só id, nome e papel e a lista (24 h), no `localStorage`; nunca token, CSRF, e-mail nem fotos.
 - **Logout por inatividade:** após 20 minutos sem toque, tecla ou rolagem (conferido também ao reabrir ou voltar do segundo plano), a sessão é revogada no servidor, o cache é apagado e o login avisa o motivo. O cache também é apagado no logout, em qualquer 401 e na troca de conta.
 - **Convite de instalação** em Configurações e faixa dispensável no login, com instruções para iPhone e QR code no README.
@@ -24,6 +25,7 @@ Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git
 
 ### Alterado
 
+- **Nova logo, a Mosca T:** asas e corpo formam um T, com a lente no encontro, num quadrado arredondado com degradê menta. Substitui o T com lente no app, no favicon e nos ícones da PWA (192, 512, *maskable* e da Apple, gerados por `scripts/gerar-icones.py`). O manifesto passa a usar fundo e tema escuros (`#0a1316`), e uma **tela de abertura** com a logo aparece antes do app carregar, sem o clarão branco de antes.
 - **Inatividade da sessão no servidor:** o padrão de `SESSAO_INATIVIDADE_SEGUNDOS` passou de 1800 (30 min) para 1200 (20 min). Quem definiu o valor no ambiente de produção precisa atualizá-lo.
 - **Redesenho visual** com a identidade petróleo e menta: login, paleta e tipografia, navegação e menu da conta, painel com fila de ação e cartões de operação, favicon, títulos por tela, aviso de alterações não salvas no cadastro e contraste dos alertas nos dois temas.
 - **Página Configurações** (`/configuracoes`), com a escolha do tema claro ou escuro e o acesso à troca de senha; o menu da conta agora reúne Configurações e Sair.

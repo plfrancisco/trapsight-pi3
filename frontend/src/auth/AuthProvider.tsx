@@ -15,6 +15,11 @@ import {
   limparCacheUsuario,
 } from '../lib/cacheLocal'
 import { estaInativo, lerUltimaAtividade, registrarAtividade } from '../lib/inatividade'
+import {
+  aquecerGraficosOcioso,
+  prepararPainel,
+  type EstadoPreparo,
+} from '../lib/preparoPainel'
 import * as api from '../services/auth'
 import { ApiError } from '../services/erros'
 import {
@@ -148,6 +153,7 @@ export default function AuthProvider({
   const [inicio] = useState(() => situacaoInicial(ativa))
   const [situacao, dispatch] = useReducer(reduzir, inicio.situacao)
   const [tentativa, setTentativa] = useState(0)
+  const [preparo, setPreparo] = useState<EstadoPreparo | null>(null)
 
   // Aberto depois de 20 min parado: revoga a sessão no servidor (best effort) e apaga o cache.
   useEffect(() => {
@@ -198,6 +204,12 @@ export default function AuthProvider({
     }
   }, [ativa, situacao])
 
+  // Com sessão, baixa em segundo plano o código dos gráficos para o detalhe da armadilha abrir na hora.
+  useEffect(() => {
+    if (!ativa || situacao.estado !== 'autenticado') return undefined
+    return aquecerGraficosOcioso()
+  }, [ativa, situacao.estado])
+
   const expirarPorInatividade = useCallback(() => {
     // O CSRF é lido no início da chamada, antes de ser esquecido logo abaixo.
     void api.logout().catch(() => undefined)
@@ -235,6 +247,12 @@ export default function AuthProvider({
     limparCacheUsuario()
     registrarAtividade()
     definirCsrf(sessao.csrf_token)
+    // O painel só abre depois de ter o que mostrar (até 2,5 s); nada disso pode impedir a entrada.
+    try {
+      await prepararPainel(setPreparo)
+    } finally {
+      setPreparo(null)
+    }
     dispatch({ tipo: 'sessao', usuario: sessao.usuario })
   }, [])
 
@@ -283,12 +301,13 @@ export default function AuthProvider({
       estado: situacao.estado,
       usuario: situacao.usuario,
       motivoSaida: situacao.motivoSaida,
+      preparo,
       login,
       logout,
       changeSenha,
       recarregarSessao,
     }),
-    [ativa, situacao, login, logout, changeSenha, recarregarSessao],
+    [ativa, situacao, preparo, login, logout, changeSenha, recarregarSessao],
   )
 
   return <AuthContexto.Provider value={valor}>{children}</AuthContexto.Provider>

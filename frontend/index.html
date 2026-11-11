@@ -6,11 +6,90 @@
     <meta name="theme-color" content="#f5f7f6" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#0a1316" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Acompanhe o estado das armadilhas e análises." />
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <script src="/tema-inicial.js"></script>
+    <style>
+      /* Tela de abertura: aparece antes do JavaScript e some quando o React monta dentro de #root. */
+      html { background: #0a1316; }
+      html[data-theme="claro"] { background: #f5f7f6; }
+      body { margin: 0; }
+      .abertura {
+        display: flex;
+        min-height: 100vh;
+        min-height: 100dvh;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        color: #e8f1f2;
+        font-family: Sora, "Public Sans", "Segoe UI", system-ui, sans-serif;
+      }
+      html[data-theme="claro"] .abertura { color: #0b1f24; }
+      .abertura__marca {
+        width: 84px;
+        height: 84px;
+        border-radius: 24px;
+        animation: abertura-entrada 500ms ease-out both;
+      }
+      .abertura__nome {
+        font-size: 22px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        animation: abertura-entrada 500ms ease-out 120ms both;
+      }
+      .abertura__nome span { color: #2fd6a1; }
+      html[data-theme="claro"] .abertura__nome span { color: #0a5c66; }
+      .abertura__trilho {
+        position: relative;
+        width: 56px;
+        height: 4px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: rgba(151, 174, 178, 0.25);
+        animation: abertura-entrada 500ms ease-out 240ms both;
+      }
+      .abertura__trilho::after {
+        position: absolute;
+        inset: 0;
+        width: 40%;
+        content: "";
+        border-radius: 999px;
+        background: #2fd6a1;
+        animation: abertura-trilho 1.2s ease-in-out infinite;
+      }
+      @keyframes abertura-entrada { from { opacity: 0; transform: translateY(6px); } }
+      @keyframes abertura-trilho { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
+      @media (prefers-reduced-motion: reduce) {
+        .abertura__marca, .abertura__nome, .abertura__trilho { animation: none; }
+        .abertura__trilho::after { width: 100%; animation: none; opacity: 0.5; }
+      }
+    </style>
     <title>TrapSight | Monitoramento de armadilhas</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="abertura" role="status" aria-label="Abrindo o TrapSight">
+        <svg class="abertura__marca" viewBox="0 0 120 120" aria-hidden="true">
+          <defs>
+            <linearGradient id="abertura-menta" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#7af5cf" />
+              <stop offset="1" stop-color="#1fae86" />
+            </linearGradient>
+          </defs>
+          <rect width="120" height="120" rx="30" fill="url(#abertura-menta)" />
+          <g fill="#06201a">
+            <rect x="14" y="28" width="58" height="22" rx="11" transform="rotate(-13 62 40)" />
+            <rect x="48" y="28" width="58" height="22" rx="11" transform="rotate(13 58 40)" />
+            <rect x="48" y="30" width="24" height="64" rx="12" />
+          </g>
+          <circle cx="60" cy="46" r="9" fill="#5eeec4" />
+          <circle cx="60" cy="46" r="4" fill="#06201a" />
+        </svg>
+        <div class="abertura__nome">Trap<span>Sight</span></div>
+        <div class="abertura__trilho" aria-hidden="true"></div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

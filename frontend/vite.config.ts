@@ -16,6 +16,8 @@ export const pwaOptions = {
   includeManifestIcons: false,
   injectManifest: {
     globPatterns: ['index.html', 'assets/**/*', 'icons/*.png'],
+    // O formato woff antigo só serve a navegadores sem woff2; guardar os dois dobraria o precache.
+    globIgnores: ['**/*.woff'],
     minify: false,
   },
 } satisfies Partial<VitePWAOptions>

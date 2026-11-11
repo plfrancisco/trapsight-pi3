@@ -1,7 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
-  <rect width="120" height="120" rx="25" fill="#0a1316"/>
-  <path d="M18 5h84a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8H80v64a8 8 0 0 1-8 8H48a8 8 0 0 1-8-8V43H18a8 8 0 0 1-8-8V13a8 8 0 0 1 8-8Z" fill="#e8f1f2"/>
-  <circle cx="60" cy="41" r="23" fill="#0a1316"/>
-  <circle cx="60" cy="41" r="19" fill="#2fd6a1"/>
-  <circle cx="60" cy="41" r="12" fill="#0a1316"/>
+  <defs>
+    <linearGradient id="menta" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7af5cf"/>
+      <stop offset="1" stop-color="#1fae86"/>
+    </linearGradient>
+  </defs>
+  <rect width="120" height="120" rx="30" fill="url(#menta)"/>
+  <g fill="#06201a">
+    <rect x="14" y="28" width="58" height="22" rx="11" transform="rotate(-13 62 40)"/>
+    <rect x="48" y="28" width="58" height="22" rx="11" transform="rotate(13 58 40)"/>
+    <rect x="48" y="30" width="24" height="64" rx="12"/>
+  </g>
+  <circle cx="60" cy="46" r="9" fill="#5eeec4"/>
+  <circle cx="60" cy="46" r="4" fill="#06201a"/>
 </svg>
