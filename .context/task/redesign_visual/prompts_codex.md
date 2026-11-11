@@ -1,0 +1,181 @@
+# Redesenho visual mobile: prompts para o Codex
+
+Referências, mockup e valores de cor/raio: `.context/reference/design/` (leia o `README.md` e abra `mockup-mobile.html` e as imagens em `referencias/`).
+
+Execução em blocos. Dentro de um bloco as frentes rodam em paralelo (cada uma só mexe nos arquivos que são dela). O Bloco 2 só começa depois que o Bloco 1 for integrado e conferido.
+
+| Bloco | Frentes | Depende de |
+|---|---|---|
+| 1 | A navegação flutuante, B componentes gráficos, C base visual | nada |
+| 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento) | Bloco 1 integrado |
+| 3 | G verificação final e documentação | Bloco 2 integrado |
+
+---
+
+## Regras para todas as frentes
+
+**O que é o projeto.** TrapSight: frontend React 19 + Vite 8 + TypeScript + Tailwind v4 em `frontend/`, PWA instalável. O backend não muda.
+
+**O que muda.** Só a **forma**: bordas muito arredondadas, cartões gráficos, anéis de progresso, barras hachuradas, navegação flutuante em pílula. As **cores continuam as da marca** (petróleo e menta, tokens `--app-*` do `frontend/src/index.css`). Não use o roxo, o laranja nem o lima das referências. Os dois temas (`escuro` e `claro`) precisam continuar corretos: use sempre variáveis `--app-*`, nunca hexadecimal solto.
+
+**Não desfaça decisões já tomadas:**
+- No celular (até 720 px) o `.mobile-header` fica escondido e a logo fica na barra superior ao lado da busca (`.topbar-logo`).
+- O avatar da conta é o item "Perfil" da barra inferior, com o menu abrindo para cima.
+- O modo instalado (`:root[data-modo-instalado="true"]`) respeita a área segura (`env(safe-area-inset-*)`).
+- A tela cheia de instalação, o cache local e o logout por inatividade ficam como estão.
+
+**Acessibilidade e movimento (obrigatório).**
+- Foco visível em tudo que é interativo, contraste suficiente nos dois temas, alvo de toque de pelo menos 44 px.
+- Nenhuma informação só por cor: o status também aparece em texto.
+- Toda animação respeita `prefers-reduced-motion` (já há uma regra global no `index.css`; confira que ela basta).
+- Gráficos em SVG têm `role="img"` com `aria-label` descritivo, ou semântica de `progressbar` quando for progresso.
+
+**Convenções do código.**
+- Textos da interface em português do Brasil, em *sentence case*, sem ponto final em rótulos e títulos.
+- Comentários e JSDoc em português. Sem dependência nova (já existem React, Recharts, Tailwind). **Não rode `npm install` nem `npm ci`** (sem rede): use o `node_modules` existente. Se não conseguir rodar um comando, diga qual e por quê.
+- **CSS novo vai em arquivo novo** em `frontend/src/estilos/` (um por frente, nomes abaixo), importado em `frontend/src/main.tsx` logo depois de `import './index.css'`. **Não edite o `index.css`** (ele tem mais de 5.000 linhas e várias frentes mexem ao mesmo tempo). Para sobrepor uma regra antiga, use seletor igual ou mais específico no arquivo novo. Se precisar *remover* uma regra antiga do `index.css`, não remova: avise no relatório.
+- Cada componente novo tem teste (`*.test.tsx`) no mesmo padrão dos existentes (Vitest + Testing Library).
+
+**Antes de entregar, rode em `frontend/`** e informe o resultado: `npx tsc -b`, `npx eslint src`, `npx vitest run`. A suíte hoje tem 415 testes e todos precisam continuar passando (testes só podem mudar quando o comportamento mudou de propósito; diga qual).
+
+**Commit.** Um commit por frente, de **uma linha só**, no formato `tipo: resumo` em português (`feat:`, `fix:`, `refactor:`, `test:`), **sem corpo e sem `Co-Authored-By`** nem qualquer marca de ferramenta. Não faça push. Não edite nada em `.context/` (relate no final o que a documentação deveria dizer, que eu atualizo). Se quiser, acrescente uma linha ao `CHANGELOG.md` na seção `[Não lançado]`, em "Alterado".
+
+**Relatório final de cada frente:** arquivos criados e alterados, o que ficou de fora e por quê, resultado dos três comandos, decisões que mereçam revisão.
+
+---
+
+# Bloco 1
+
+## Frente A: navegação flutuante
+
+**Arquivos que são seus:** `frontend/src/components/Layout.tsx`, `frontend/src/components/Layout.test.tsx`, novo `frontend/src/hooks/useOcultarAoRolar.ts` (+ teste), novo `frontend/src/estilos/navegacao.css`.
+
+**Objetivo.** Trocar a barra inferior do celular e a barra lateral do computador por navegação **flutuante, solta das bordas e toda arredondada**, como na referência `06-barra-flutuante-youtube.jpg` e no mockup.
+
+**Celular (até 720 px): barra inferior em pílula.**
+- Solta da borda: `left` e `right` de 18 px (mais a área segura), `bottom` de 16 px mais `env(safe-area-inset-bottom)`, altura 58 px, `border-radius: 999px`, fundo bem escuro (`#050b0d` no tema escuro; no claro use a superfície do tema com borda), borda de 1 px `--app-line`.
+- Só o item **ativo** mostra ícone e nome, dentro de uma pílula mais clara (`#1d2c31` no escuro). Os outros mostram só o ícone, mas **mantêm `aria-label`** e continuam com alvo de 44 px.
+- O último item é o avatar da conta ("Perfil"), como hoje; o menu continua abrindo para cima.
+- A transição do item ativo é suave (150 a 200 ms).
+- Mantenha os mesmos destinos de hoje (gerente tem 5 itens, operador 4). Com 5 itens a pílula precisa continuar legível a 360 px de largura.
+
+**Comportamento ao rolar (como no YouTube): a barra some ao rolar para baixo e volta ao rolar para cima.**
+- Crie o hook `useOcultarAoRolar` que devolve `oculta: boolean`.
+- Esconde quando o usuário rola **para baixo** (diferença acumulada de mais de 8 px) e a página já desceu mais de 48 px do topo. Mostra ao rolar **para cima** (qualquer diferença acima de 4 px), ao chegar no **topo** e ao chegar no **fim** da página.
+- Sempre visível quando: o foco do teclado está dentro da barra; o menu da conta está aberto; a rota mudou (volta a aparecer na navegação).
+- Descubra qual elemento rola de fato (a janela ou o `.app-main`) e escute esse. Use `requestAnimationFrame` para limitar a frequência e listener `passive`. Limpe os listeners ao desmontar.
+- Esconder = deslizar para baixo (`transform: translateY(calc(100% + 32px + env(safe-area-inset-bottom)))`) com 220 ms de `ease-out`, e `visibility` escondida ao fim da transição para que a barra oculta não receba foco. Com `prefers-reduced-motion`, troca sem animar.
+- O conteúdo mantém o espaço reservado embaixo para a barra (não pode "pular" quando ela some).
+- Teste o hook com eventos de rolagem simulados (rolar para baixo esconde, para cima mostra, topo mostra, foco dentro mantém).
+
+**Computador (acima de 720 px): barra lateral flutuante.**
+- A lateral deixa de colar nas bordas: margem de 12 px, `border-radius` de 28 px, altura que cabe na tela com a mesma margem, fundo de superfície com borda de 1 px. Conteúdo e navegação continuam os mesmos, inclusive o recolher/expandir. A barra lateral **não** some ao rolar.
+
+**Pronto quando:** a navegação flutuante aparece nos dois tamanhos, some e volta ao rolar no celular, o modo instalado respeita a área segura, os testes do Layout cobrem a pílula (item ativo com nome, avatar como "Perfil") e o hook, e os três comandos passam.
+
+**Commit sugerido:** `feat: navegação flutuante em pílula que some ao rolar para baixo`
+
+---
+
+## Frente B: componentes gráficos
+
+**Arquivos que são seus (todos novos):** `frontend/src/components/AnelProgresso.tsx`, `BarrasHachuradas.tsx`, os dois testes, `frontend/src/estilos/graficos.css`. Não altere nenhum componente existente: as frentes D, E e F vão usar estes.
+
+**`AnelProgresso`** (SVG, sem biblioteca)
+- Props: `valor` (0 a 100, limitado), `tamanho` (px, padrão 104), `espessura` (padrão 11), `estado` (`'ok' | 'atencao' | 'trocar' | 'neutro'`, padrão `'neutro'` = menta), `rotulo` (conteúdo central, padrão o percentual formatado em pt-BR), `subrotulo` (texto pequeno abaixo do rótulo), `semantica` (`'imagem' | 'progresso'`, padrão `'imagem'`) e `descricao` (texto do `aria-label`).
+- Trilho e arco de cores do status: arco `--app-status-ok` / `--app-attention` / `--app-danger` / `--app-primary`, trilho com a versão suave do mesmo estado (`--app-status-ok-soft` etc.). Só variáveis `--app-*`.
+- Arco com `stroke-linecap: round`, começando às 12 horas, sentido horário.
+- Animação de entrada do arco (0 até o valor em ~600 ms, `ease-out`), desligada com `prefers-reduced-motion`. Mudanças de valor também animam.
+- `semantica="progresso"` usa `role="progressbar"` com `aria-valuenow/min/max`; `'imagem'` usa `role="img"`.
+- Tamanhos usados no app: 52 (lista), 104 (resumo), 150 (destaque). O texto central escala com o tamanho.
+
+**`BarrasHachuradas`** (SVG)
+- Props: `dados: { rotulo: string; valor: number }[]`, `destaque?: number` (índice; padrão o último), `altura` (padrão 118), `formatarValor?: (n: number) => string`, `descricao` (`aria-label`).
+- Barras arredondadas (raio ~9 px, largura ~24 px) com **hachura diagonal** (`<pattern>` com id único por instância, via `useId`), exceto a barra em destaque, **preenchida em menta**, com um balão arredondado acima mostrando o valor formatado. Rótulos do eixo em 11 px, cor secundária.
+- Escala vertical a partir de 0 até o maior valor com folga; valores iguais a 0 ainda mostram um toco mínimo.
+- Cada barra tem `<title>` com rótulo e valor (leitor de tela e dica do mouse). Com muitos dados (mais de 14), reduza a largura e mostre só alguns rótulos.
+- Sem dados: não desenha nada e deixa a página mostrar o estado vazio.
+
+**Testes:** valor limitado entre 0 e 100, arredondamento de pt-BR, `role` e `aria-*` corretos nas duas semânticas, `id` do `pattern` único com duas instâncias, barra em destaque e balão, lista vazia.
+
+**Pronto quando:** os componentes existem, estão testados e documentados com JSDoc, os três comandos passam. Se criar um arquivo de demonstração para conferir o visual, não o deixe no app.
+
+**Commit sugerido:** `feat: anel de progresso e barras hachuradas`
+
+---
+
+## Frente C: base visual (superfícies, raios e pílulas)
+
+**Arquivos que são seus:** `frontend/src/estilos/superficies.css` (novo), `frontend/src/components/Botao.tsx`, `botaoStyles.ts`, `LinkBotao.tsx`, `StatusBadge.tsx`, `CampoFormulario.tsx` (+ os testes deles).
+
+**Objetivo.** Dar a todo o app a mesma linguagem: **bordas bem arredondadas, cartões macios, pílulas**, sem mudar o conteúdo das telas.
+
+**Tokens novos** (em `superficies.css`, em `:root`, valendo nos dois temas):
+`--app-raio-cartao: 26px`, `--app-raio-cartao-pequeno: 20px`, `--app-raio-controle: 16px`, `--app-raio-pilula: 999px`, `--app-raio-barra: 9px`, `--app-esp-cartao: 14px` (espaçamento interno padrão) e uma superfície `--app-superficie-vidro` (superfície do tema com ~92% de opacidade, só quando `backdrop-filter` for suportado, com fallback sólido).
+
+**O que reestilizar** (por seletores de classe já existentes, sobrepondo no arquivo novo; procure em `index.css` os nomes reais, entre eles `.surface-panel`, `.metric-card`, `.trap-card`, `.state-panel`, `.empty-state-panel`, `.loading-panel`, `.dashboard-hero`, `.section-*`):
+- Cartões e painéis: raio de 26 px (20 px nos pequenos), borda de 1 px `--app-line`, fundo `--app-surface`, sem sombras pesadas.
+- **Botões** viram **pílula** (`border-radius: 999px`), altura mínima de 44 px; variantes mantêm as cores atuais. Botão primário em menta, secundário com borda.
+- Campos de formulário, selects e área de envio de arquivo: raio de 16 px, altura de 44 px; área de envio com borda tracejada arredondada.
+- `StatusBadge` já é uma pílula? Se não for, torne-o: 11 a 12 px, peso 500, fundo e texto das variáveis `--app-status-*-soft/-ink`.
+- Foco visível preservado (anel `--app-focus`).
+- Cuidado com o modo claro: confira contraste e que nada fica "lavado".
+
+**Fora do seu escopo:** navegação (frente A), gráficos (B) e o layout interno das telas (D, E, F). Você não muda estrutura de página.
+
+**Pronto quando:** abrir o painel, o detalhe, o cadastro, a nova análise, Contas e Configurações mostra cartões, botões e campos arredondados de forma consistente nos dois temas; testes de `Botao`/`StatusBadge` atualizados e os três comandos passam. No relatório, liste os seletores antigos que ficaram redundantes e podem ser removidos do `index.css` depois.
+
+**Commit sugerido:** `feat: bordas arredondadas, cartões macios e botões em pílula`
+
+---
+
+# Bloco 2 (só depois do Bloco 1 integrado)
+
+Usa `AnelProgresso` e `BarrasHachuradas` (frente B), os tokens de raio (frente C) e a navegação (frente A). **Antes de começar, confira que esses componentes e arquivos existem; se não existirem, pare e avise.**
+
+## Frente D: painel
+
+**Arquivos que são seus:** `frontend/src/pages/DashboardPage.tsx` (+ teste), `components/CartaoArmadilha.tsx`, `PainelAlertas.tsx`, `ResumoArmadilha.tsx` (+ testes), `frontend/src/estilos/painel.css`.
+
+Ver tela "Painel" do mockup.
+- **Cartão de resumo:** um cartão grande com `AnelProgresso` (104 px) da **saturação média** no tema do estado (ok/atenção/trocar pelo maior alerta presente) e ao lado os contadores: total de armadilhas, em atenção, trocar agora. Os valores continuam vindo do cálculo que já existe na página; sem leitura, o anel fica neutro com "—".
+- **Filtros em pílula:** "Todas", "Atenção", "Trocar", como grupo de botões com `aria-pressed` (ou `role="radiogroup"`), filtrando a lista no cliente por `status`. Combina com a busca por texto que já existe. Estado vazio por filtro: "Nenhuma armadilha nesse filtro".
+- **`CartaoArmadilha`:** cartão arredondado com mini-anel (52 px) da saturação, identificador, localização, etiqueta de status (`StatusBadge`) e a linha "até saturar". Sem leitura: anel neutro "—" e texto "Sem leitura". Mantém o link para o detalhe e a miniatura/foto onde já existir.
+- Mantém: esqueleto de carregamento, "Atualizando…", aviso de falha ao atualizar com cache, estado vazio e o painel de alertas (reestilizado nos novos raios).
+
+**Pronto quando:** painel igual ao mockup no celular e adaptado a duas ou três colunas no computador; testes dos filtros, do cartão e do resumo; os três comandos passam.
+**Commit sugerido:** `feat: painel com anel de saturação, filtros em pílula e cartões gráficos`
+
+## Frente E: detalhe da armadilha
+
+**Arquivos que são seus:** `frontend/src/pages/DetalheArmadilhaPage.tsx` (+ teste), `components/ResumoRefil.tsx`, `EvolucaoCobertura.tsx`, `EvolucaoGrafico.tsx`, `ListaAnalises.tsx`, `TrocaRefil.tsx`, `ListaRefisAnteriores.tsx` (+ testes), `frontend/src/estilos/detalhe.css`.
+
+Ver tela "Detalhe da armadilha" do mockup.
+- **Topo:** botão redondo de voltar, identificador no centro, botão redondo de ações (use o que a página já oferece: editar e excluir) no padrão do mockup.
+- **Cartão de destaque:** `AnelProgresso` (150 px) da saturação do refil, etiqueta de status e a previsão ("Troca prevista em N dias", ou "Sem estimativa" como hoje).
+- **Cobertura da placa:** cartão com `BarrasHachuradas` das últimas leituras do refil ativo (barra mais recente em destaque, balão com o valor). Pílulas "7 dias", "30 dias", "Refil" filtram os pontos **que a página já carrega**; se os dados não tiverem datas suficientes para um período, a pílula fica desabilitada com `title` explicando. **Não invente dados nem endpoints.**
+- Mantém o gráfico de evolução (Recharts, carregado sob demanda) logo abaixo, reestilizado nos novos raios e com as mesmas cores da marca, com carregamento, vazio e erro como hoje.
+- Lista de análises, troca de refil e refis anteriores: só reestilização (cartões arredondados, botões em pílula).
+
+**Pronto quando:** detalhe igual ao mockup no celular; testes do cartão de destaque, do filtro por período e do estado sem dados; os três comandos passam.
+**Commit sugerido:** `feat: detalhe da armadilha com anel, barras hachuradas e filtro de período`
+
+## Frente F: análise (resultado e andamento)
+
+**Arquivos que são seus:** `frontend/src/pages/NovaAnalisePage.tsx` (+ teste), `components/EnvioAnalise.tsx`, `BarraProgressoAnalise.tsx`, `ResultadoAnalise.tsx`, `QuadroAnalise.tsx`, `ImagemAnalise.tsx`, `SeletorArmadilha.tsx`, `CabecalhoNovaAnalise.tsx` (+ testes), `frontend/src/estilos/analise.css`.
+
+Ver telas "Resultado da análise" e "Nova análise" do mockup.
+- **Em andamento:** troca a barra linear por `AnelProgresso` (150 px, `semantica="progresso"`) alimentado por `useProgressoEstimado` (já existe; **não mude a curva nem o tempo**), com o texto da fase ("Enviando a foto", "Medindo a cobertura", "Montando o resultado") e uma lista de três etapas (feita, em curso, pendente). Botão "Cancelar" em pílula, com o comportamento atual. Ao concluir, o anel vai a 100% antes do resultado, como a barra hoje.
+- **Resultado:** a foto com a máscara em cartão arredondado (mantém `ImagemAnalise` com `variante="mascara"`, a legenda e a queda para a foto original), dois cartões de número ("Saturação do refil" com a etiqueta de status; "Placa coberta" com uma barra fina de progresso), versão do modelo em uma pílula monoespaçada, botão grande "Nova análise" em pílula. A moldura da imagem continua centralizada e com a proporção atual.
+- Seleção da armadilha e envio de arquivo: só reestilização (seletor em pílula, área de envio arredondada). Todos os textos de erro e validação continuam.
+
+**Pronto quando:** as duas telas iguais ao mockup no celular; testes do anel de progresso na análise (valores, fase, cancelar, conclusão) e do resultado; os três comandos passam.
+**Commit sugerido:** `feat: análise com anel de progresso e resultado em cartões`
+
+---
+
+# Bloco 3
+
+## Frente G: verificação final (faço eu, com o Codex só se necessário)
+
+Conferir no navegador a 360, 390 e 768 px e em desktop, nos dois temas e no modo instalado simulado; menu da conta, 5 itens da barra do gerente, barra que some ao rolar, foco por teclado, leitor de tela nos anéis, `prefers-reduced-motion`; remover do `index.css` as regras que ficaram redundantes; atualizar a documentação e o CHANGELOG.
