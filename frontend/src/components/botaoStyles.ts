@@ -16,7 +16,7 @@ export const CLASSES_TAMANHO: Record<BotaoTamanho, string> = {
 }
 
 export const CLASSES_BASE =
-  'button inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[14px] text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary'
+  'button inline-flex min-h-11 cursor-pointer items-center justify-center rounded-[var(--app-raio-pilula)] text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-app-primary'
 
 /** Combina as classes base, de tamanho e de variante com as extras do chamador.
  * @param variante Aparência visual da ação.

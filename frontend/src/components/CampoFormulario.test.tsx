@@ -16,6 +16,7 @@ describe('CampoFormulario', () => {
     )
 
     const campo = screen.getByRole('textbox', { name: 'Identificador' })
+    expect(campo).toHaveClass('min-h-11', 'rounded-[var(--app-raio-controle)]')
     expect(campo).toHaveAttribute('aria-invalid', 'true')
     expect(campo).toHaveAttribute('aria-describedby', 'identificador-ajuda identificador-erro')
     expect(screen.getByText('Use um identificador curto e único.')).toBeVisible()

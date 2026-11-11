@@ -12,6 +12,7 @@ describe('StatusBadge', () => {
 
     const badge = screen.getByText(rotulo)
     expect(badge).toHaveClass('status-badge', `status-badge--${status}`)
+    expect(badge).toHaveTextContent(rotulo)
     expect(badge.querySelector('[aria-hidden="true"]')).toHaveClass('status-badge__dot')
   })
 })

@@ -13,7 +13,7 @@ describe('Botao', () => {
     render(<Botao variante={variante}>Ação</Botao>)
 
     const botao = screen.getByRole('button', { name: 'Ação' })
-    expect(botao).toHaveClass(classe, 'min-h-11')
+    expect(botao).toHaveClass(classe, 'min-h-11', 'rounded-[var(--app-raio-pilula)]')
     expect(botao).toHaveClass('focus-visible:outline')
   })
 
@@ -41,6 +41,10 @@ describe('LinkBotao', () => {
     const link = screen.getByRole('link', { name: 'Cadastrar' })
     expect(link.tagName).toBe('A')
     expect(link).toHaveAttribute('href', '/armadilhas/nova')
-    expect(link).toHaveClass('bg-app-primary', 'min-h-11')
+    expect(link).toHaveClass(
+      'bg-app-primary',
+      'min-h-11',
+      'rounded-[var(--app-raio-pilula)]',
+    )
   })
 })
