@@ -58,10 +58,10 @@ export default function ImagemAnalise({
   return (
     <>
       {conteudo}
-      <p className="mt-2 flex items-center gap-2 text-xs text-slate-600">
+      <p className="analysis-image-legend mt-2 flex items-center gap-2 text-xs text-slate-600">
         <span
           aria-hidden="true"
-          className="inline-block size-3 rounded-sm bg-fuchsia-500"
+          className="analysis-image-legend__marker inline-block size-3 rounded-sm bg-fuchsia-500"
         />
         Área coberta da placa, marcada pelo modelo
       </p>

@@ -120,20 +120,23 @@ export default function NovaAnalisePage() {
 
   if (resultado) {
     return (
-      <div className="mx-auto max-w-5xl space-y-8">
-        <CabecalhoNovaAnalise />
-        <div className="space-y-5">
-          <ResultadoAnalise analise={resultado} />
-          <Botao onClick={resetAnalise} tamanho="amplo" variante="primario">
-            Nova análise
-          </Botao>
-        </div>
+      <div className="analysis-page analysis-page--resultado">
+        <CabecalhoNovaAnalise resultado />
+        <ResultadoAnalise analise={resultado} />
+        <Botao
+          className="analysis-result__action"
+          onClick={resetAnalise}
+          tamanho="amplo"
+          variante="primario"
+        >
+          Nova análise
+        </Botao>
       </div>
     )
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-8">
+    <div className="analysis-page analysis-page--nova">
       <CabecalhoNovaAnalise />
       <SeletorArmadilha
         armadilhas={armadilhas}

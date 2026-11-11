@@ -28,7 +28,7 @@ export default function SeletorArmadilha({
 }: SeletorArmadilhaProps) {
   if (carregando) {
     return (
-      <section aria-labelledby="titulo-formulario-analise" className="space-y-5">
+      <section aria-labelledby="titulo-formulario-analise" className="analysis-picker-state space-y-5">
         <h2 className="section-title" id="titulo-formulario-analise">
           Preparando envio
         </h2>
@@ -39,7 +39,7 @@ export default function SeletorArmadilha({
 
   if (erro) {
     return (
-      <section aria-labelledby="titulo-formulario-analise" className="space-y-5">
+      <section aria-labelledby="titulo-formulario-analise" className="analysis-picker-state space-y-5">
         <h2 className="section-title" id="titulo-formulario-analise">
           Seleção da armadilha
         </h2>
@@ -59,15 +59,17 @@ export default function SeletorArmadilha({
 
   if (armadilhas?.length === 0) {
     return (
-      <EstadoVazio
-        acao={
-          <LinkBotao to="/armadilhas/nova" variante="primario">
-            Cadastrar armadilha
-          </LinkBotao>
-        }
-        descricao="Cadastre uma armadilha antes de iniciar uma análise."
-        titulo="Nenhuma armadilha cadastrada"
-      />
+      <div className="analysis-picker-state">
+        <EstadoVazio
+          acao={
+            <LinkBotao to="/armadilhas/nova" variante="primario">
+              Cadastrar armadilha
+            </LinkBotao>
+          }
+          descricao="Cadastre uma armadilha antes de iniciar uma análise."
+          titulo="Nenhuma armadilha cadastrada"
+        />
+      </div>
     )
   }
 

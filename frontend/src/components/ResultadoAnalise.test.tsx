@@ -19,10 +19,14 @@ describe('ResultadoAnalise', () => {
     render(<ResultadoAnalise analise={analise} />)
 
     expect(screen.getByText('100,00%')).toBeVisible()
-    expect(screen.getByText('64,30% da placa coberta')).toBeVisible()
+    expect(screen.getByText('64,30%')).toBeVisible()
+    expect(screen.getByText('Placa coberta')).toBeVisible()
     expect(screen.getByText('Saturação do refil')).toBeVisible()
     expect(screen.getByText('Atenção')).toBeVisible()
     expect(screen.getByText('v1.2.0+a3f9c2e1')).toBeVisible()
+    const cobertura = screen.getByRole('progressbar', { name: 'Cobertura da placa' })
+    expect(cobertura).toHaveAttribute('aria-valuenow', '64.3')
+    expect(cobertura).toHaveAttribute('aria-valuetext', '64,30% da placa coberta')
     const imagem = screen.getByRole('img', {
       name: 'Imagem com a máscara do modelo enviada para análise da armadilha',
     })
@@ -56,6 +60,7 @@ describe('ResultadoAnalise', () => {
     render(<ResultadoAnalise analise={{ ...analise, percentual_coberto: 12.5 }} />)
 
     expect(screen.getByText('50,00%')).toBeVisible()
-    expect(screen.getByText('12,50% da placa coberta')).toBeVisible()
+    expect(screen.getByText('12,50%')).toBeVisible()
+    expect(screen.getByText('Placa coberta')).toBeVisible()
   })
 })
