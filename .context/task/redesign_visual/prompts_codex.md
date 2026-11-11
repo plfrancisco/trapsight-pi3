@@ -2,12 +2,12 @@
 
 Referências, mockup e valores de cor/raio: `.context/reference/design/` (leia o `README.md` e abra `mockup-mobile.html` e as imagens em `referencias/`).
 
-Execução em blocos. Dentro de um bloco as frentes rodam em paralelo (cada uma só mexe nos arquivos que são dela). O Bloco 2 só começa depois que o Bloco 1 for integrado e conferido.
+Execução em paralelo: as frentes C, D, E, F e H podem rodar **ao mesmo tempo**, cada uma só nos arquivos que são dela. As frentes A e B já foram entregues e commitadas (navegação flutuante, `AnelProgresso` e `BarrasHachuradas`). A G (verificação final) é feita depois, por mim.
 
 | Bloco | Frentes | Depende de |
 |---|---|---|
-| 1 | A navegação flutuante, B componentes gráficos, C base visual | nada |
-| 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento), H login (visual) | Bloco 1 integrado (a H também depende do pré-carregamento já commitado) |
+| 1 | A navegação flutuante (**entregue**), B componentes gráficos (**entregue**), C base visual (em andamento) | nada |
+| 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento), H login (visual) | em paralelo com a C; usam `AnelProgresso` e `BarrasHachuradas` (já commitados) e os tokens de raio da C **com valor padrão** |
 | 3 | G verificação final e documentação | Bloco 2 integrado |
 
 ---
@@ -33,10 +33,16 @@ Execução em blocos. Dentro de um bloco as frentes rodam em paralelo (cada uma 
 **Convenções do código.**
 - Textos da interface em português do Brasil, em *sentence case*, sem ponto final em rótulos e títulos.
 - Comentários e JSDoc em português. Sem dependência nova (já existem React, Recharts, Tailwind). **Não rode `npm install` nem `npm ci`** (sem rede): use o `node_modules` existente. Se não conseguir rodar um comando, diga qual e por quê.
-- **CSS novo vai em arquivo novo** em `frontend/src/estilos/` (um por frente, nomes abaixo), importado em `frontend/src/main.tsx` logo depois de `import './index.css'`. **Não edite o `index.css`** (ele tem mais de 5.000 linhas e várias frentes mexem ao mesmo tempo). Para sobrepor uma regra antiga, use seletor igual ou mais específico no arquivo novo. Se precisar *remover* uma regra antiga do `index.css`, não remova: avise no relatório.
+- **O arquivo de estilo da sua frente já existe (vazio) e já está importado em `frontend/src/main.tsx`**: `superficies.css` (C), `painel.css` (D), `detalhe.css` (E), `analise.css` (F), `login.css` (H), além de `navegacao.css` e `graficos.css` das frentes já entregues. Preencha só o seu. **Não edite `main.tsx`** e **não edite o `index.css`** (ele tem mais de 5.000 linhas e várias frentes mexem ao mesmo tempo). Para sobrepor uma regra antiga, use seletor igual ou mais específico no arquivo novo. Se precisar *remover* uma regra antiga do `index.css`, não remova: avise no relatório.
 - Cada componente novo tem teste (`*.test.tsx`) no mesmo padrão dos existentes (Vitest + Testing Library).
 
-**Antes de entregar, rode em `frontend/`** e informe o resultado: `npx tsc -b`, `npx eslint src`, `npx vitest run`. A suíte hoje tem 415 testes e todos precisam continuar passando (testes só podem mudar quando o comportamento mudou de propósito; diga qual).
+**Várias frentes rodam ao mesmo tempo na mesma pasta. Por isso:**
+- Mexa **somente** nos arquivos que a sua frente lista. Se precisar alterar um arquivo que é de outra frente, não altere: descreva a necessidade no relatório. Se um arquivo seu já foi modificado por outra pessoa, leia-o antes de editar e preserve o que está lá.
+- **Commit só dos seus arquivos, com caminhos explícitos:** `git add <seus arquivos>` e `git commit -m "..." -- <seus arquivos>`. Nunca use `git add -A`, `git add .`, `git commit -a`, `git stash`, `git reset`, `git checkout` nem `git clean`: eles pegam ou destroem o trabalho das outras frentes.
+- **Testes:** rode `npx vitest run` **só nos arquivos de teste da sua frente** (por exemplo `npx vitest run src/pages/DashboardPage`). A suíte inteira pode falhar por causa do trabalho em andamento de outra frente; quem roda a suíte completa depois da integração sou eu. O mesmo vale para `npx tsc -b` e `npx eslint`: erros em arquivos que não são seus não são problema seu, mas **cite-os no relatório**. Rode o eslint só nos seus arquivos (`npx eslint <seus arquivos>`).
+- Não rode `docker`, não suba servidor e não faça push.
+
+**Antes de entregar, rode em `frontend/`** e informe o resultado: `npx tsc -b`, `npx eslint <seus arquivos>` e `npx vitest run <seus testes>`. Os testes que já existiam nos seus arquivos precisam continuar passando (a suíte inteira tem 437 testes; testes só podem mudar quando o comportamento mudou de propósito, e você diz qual).
 
 **Commit.** Um commit por frente, de **uma linha só**, no formato `tipo: resumo` em português (`feat:`, `fix:`, `refactor:`, `test:`), **sem corpo e sem `Co-Authored-By`** nem qualquer marca de ferramenta. Não faça push. Não edite nada em `.context/` (relate no final o que a documentação deveria dizer, que eu atualizo). Se quiser, acrescente uma linha ao `CHANGELOG.md` na seção `[Não lançado]`, em "Alterado".
 
@@ -129,9 +135,9 @@ Execução em blocos. Dentro de um bloco as frentes rodam em paralelo (cada uma 
 
 ---
 
-# Bloco 2 (só depois do Bloco 1 integrado)
+# Bloco 2 (roda em paralelo com a frente C)
 
-Usa `AnelProgresso` e `BarrasHachuradas` (frente B), os tokens de raio (frente C) e a navegação (frente A). **Antes de começar, confira que esses componentes e arquivos existem; se não existirem, pare e avise.**
+Usa `AnelProgresso` e `BarrasHachuradas` (frente B, já em `frontend/src/components/`) e a navegação (frente A, já commitada). Os tokens de raio da frente C (`--app-raio-cartao`, `--app-raio-cartao-pequeno`, `--app-raio-controle`, `--app-raio-pilula`, `--app-raio-barra`, `--app-esp-cartao`) **podem ainda não existir quando você começar**: use sempre com valor padrão, por exemplo `border-radius: var(--app-raio-cartao, 26px)`, e não os defina você (quem os define é a frente C). Valores padrão: cartão 26 px, cartão pequeno 20 px, controle 16 px, pílula 999 px, barra 9 px, espaçamento 14 px. **Antes de começar, confira que `AnelProgresso.tsx` e `BarrasHachuradas.tsx` existem; se não existirem, pare e avise.**
 
 ## Frente D: painel
 
