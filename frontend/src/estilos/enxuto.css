@@ -1,2 +1,84 @@
-/* Texto enxuto: ajustes de espaço e de ajuda visualmente oculta (frentes I1 e I2).
-   Só as frentes dona deste arquivo o alteram; o import já está em main.tsx. */
+/* As opções compactas mantêm os controles essenciais lado a lado e acessíveis. */
+.settings-theme-options {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.settings-theme-choice {
+  display: flex;
+  min-height: 64px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--app-raio-cartao-pequeno, 20px);
+  background: var(--app-surface);
+}
+
+.settings-theme-choice svg {
+  flex: 0 0 21px;
+  grid-row: auto;
+}
+
+.settings-theme-choice:focus-visible,
+.settings-security-link:focus-visible {
+  outline: 3px solid var(--app-focus);
+  outline-offset: 3px;
+}
+
+.settings-security-link {
+  display: flex;
+  min-height: 68px;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  color: var(--app-text);
+  text-decoration: none;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.settings-security-link:hover {
+  border-color: var(--app-primary);
+  background: var(--app-primary-soft);
+}
+
+.settings-security-link__icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  border-radius: var(--app-raio-pilula, 999px);
+  color: var(--app-primary-strong);
+  background: var(--app-primary-soft);
+}
+
+.settings-security-link__icon svg {
+  width: 20px;
+  height: 20px;
+}
+
+.settings-security-link__copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+}
+
+.settings-security-link__title {
+  color: var(--app-text);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.settings-security-link__description {
+  color: var(--app-muted);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.settings-security-link__arrow {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: var(--app-muted);
+}

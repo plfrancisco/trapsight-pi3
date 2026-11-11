@@ -93,11 +93,11 @@ describe('CadastroArmadilhaPage', () => {
     renderCadastro('/armadilhas/nova')
     await screen.findByText('StickFly K-45', { selector: '.model-picker__selected-name' })
 
-    await usuario.type(screen.getByLabelText('Identificador *'), '  ARM-007  ')
+    await usuario.type(screen.getByLabelText('Identificador'), '  ARM-007  ')
     const dataInstalacao = localDateIso(new Date())
     expect(screen.getByLabelText('Data de instalação')).toHaveValue(dataInstalacao)
-    expect(screen.getByRole('checkbox', { name: 'Criar o primeiro refil agora' })).toBeChecked()
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    expect(screen.getByRole('checkbox', { name: 'Iniciar o primeiro refil agora' })).toBeChecked()
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     await screen.findByText('Detalhe da armadilha arm-nova')
     expect(createArmadilha).toHaveBeenCalledWith({
@@ -113,8 +113,8 @@ describe('CadastroArmadilhaPage', () => {
     const usuario = userEvent.setup()
     renderCadastro('/armadilhas/nova')
 
-    await usuario.type(screen.getByLabelText('Identificador *'), '   ')
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.type(screen.getByLabelText('Identificador'), '   ')
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     expect(await screen.findByText('Informe o identificador da armadilha.')).toBeVisible()
     expect(createArmadilha).not.toHaveBeenCalled()
@@ -124,9 +124,9 @@ describe('CadastroArmadilhaPage', () => {
     const usuario = userEvent.setup()
     renderCadastro('/armadilhas/nova')
 
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
-    const campo = screen.getByLabelText('Identificador *')
+    const campo = screen.getByLabelText('Identificador')
     expect(await screen.findByText('Informe o identificador da armadilha.')).toBeVisible()
     expect(campo).toHaveFocus()
     expect(campo).toHaveAttribute('aria-invalid', 'true')
@@ -138,9 +138,9 @@ describe('CadastroArmadilhaPage', () => {
     const usuario = userEvent.setup()
     renderCadastro('/armadilhas/nova')
 
-    await usuario.type(screen.getByLabelText('Identificador *'), 'ARM-SEM-DATA')
+    await usuario.type(screen.getByLabelText('Identificador'), 'ARM-SEM-DATA')
     await usuario.clear(screen.getByLabelText('Data de instalação'))
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     expect(
       await screen.findByText(
@@ -157,10 +157,10 @@ describe('CadastroArmadilhaPage', () => {
     )
     renderCadastro('/armadilhas/nova')
 
-    await usuario.type(screen.getByLabelText('Identificador *'), 'ARM-001')
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.type(screen.getByLabelText('Identificador'), 'ARM-001')
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
-    const campo = screen.getByLabelText('Identificador *')
+    const campo = screen.getByLabelText('Identificador')
     expect(
       await screen.findByText(
         'Já existe uma armadilha com este identificador. Escolha outro.',
@@ -177,13 +177,13 @@ describe('CadastroArmadilhaPage', () => {
     vi.mocked(updateArmadilha).mockResolvedValue({ ...armadilha, localizacao: 'Recebimento' })
     renderCadastro('/armadilhas/arm-1/editar')
 
-    const campoIdentificador = await screen.findByLabelText('Identificador *')
+    const campoIdentificador = await screen.findByLabelText('Identificador')
     expect(campoIdentificador).toHaveValue('ARM-001')
     expect(screen.getByLabelText('Data de instalação')).toHaveValue('2026-10-01')
     expect(screen.getByLabelText('Data de instalação')).toHaveAttribute('readonly')
     await usuario.clear(screen.getByLabelText('Localização'))
     await usuario.type(screen.getByLabelText('Localização'), 'Recebimento')
-    await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
 
     await screen.findByText('Detalhe da armadilha arm-1')
     await waitFor(() =>
@@ -206,20 +206,22 @@ describe('CadastroArmadilhaPage', () => {
     renderCadastro('/armadilhas/nova')
 
     await screen.findByText('Selecione um modelo')
+    const seletor = screen.getByText('Selecione um modelo').closest('summary') as HTMLElement
+    expect(seletor).toHaveAttribute('aria-required', 'true')
     await usuario.click(screen.getByText('Selecione um modelo'))
     const opcao = await screen.findByRole('button', { name: 'StickFly K-60' })
     expect(screen.getByRole('button', { name: 'StickFly K-45' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
-    await usuario.type(screen.getByLabelText('Identificador *'), 'ARM-010')
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.type(screen.getByLabelText('Identificador'), 'ARM-010')
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     expect(await screen.findByText('Escolha o modelo da armadilha.')).toBeVisible()
     expect(createArmadilha).not.toHaveBeenCalled()
 
     await usuario.click(opcao)
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     await screen.findByText('Detalhe da armadilha arm-nova')
     expect(createArmadilha).toHaveBeenCalledWith(
@@ -244,7 +246,7 @@ describe('CadastroArmadilhaPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar os modelos de armadilha.',
     )
-    expect(screen.getByRole('button', { name: 'Cadastrar armadilha' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Cadastrar' })).toBeDisabled()
 
     await usuario.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
@@ -301,19 +303,25 @@ describe('CadastroArmadilhaPage', () => {
     const usuario = userEvent.setup()
     renderCadastro('/armadilhas/nova')
 
-    expect(screen.getByRole('radio', { name: 'Foto padrão do modelo' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Padrão do modelo' })).toBeChecked()
     expect(screen.queryByLabelText('Arquivo da foto')).not.toBeInTheDocument()
 
-    await usuario.click(screen.getByRole('radio', { name: 'Foto real da armadilha' }))
+    await usuario.click(screen.getByRole('radio', { name: 'Foto real' }))
 
-    expect(screen.getByLabelText('Arquivo da foto')).toBeVisible()
+    const arquivo = screen.getByLabelText('Arquivo da foto')
+    expect(arquivo).toBeVisible()
+    expect(arquivo).toHaveAttribute('aria-describedby', 'foto-ajuda foto-privacidade')
+    expect(screen.getByText('JPEG ou PNG, até 4 MB.')).toHaveClass('sr-only')
+    expect(
+      screen.getByText('A imagem é reduzida e os metadados são removidos.'),
+    ).toBeVisible()
     expect(screen.getByRole('button', { name: 'Voltar à foto padrão' })).toBeVisible()
   })
 
   it('recusa na tela um arquivo que não é JPEG nem PNG e um arquivo acima de 4 MB', async () => {
     const usuario = userEvent.setup({ applyAccept: false })
     renderCadastro('/armadilhas/nova')
-    await usuario.click(screen.getByRole('radio', { name: 'Foto real da armadilha' }))
+    await usuario.click(screen.getByRole('radio', { name: 'Foto real' }))
     const campo = screen.getByLabelText('Arquivo da foto')
 
     await usuario.upload(campo, new File(['x'], 'nota.txt', { type: 'text/plain' }))
@@ -329,9 +337,9 @@ describe('CadastroArmadilhaPage', () => {
     const usuario = userEvent.setup()
     renderCadastro('/armadilhas/nova')
     await screen.findByText('StickFly K-45', { selector: '.model-picker__selected-name' })
-    await usuario.type(screen.getByLabelText('Identificador *'), 'ARM-FOTO')
-    await usuario.click(screen.getByRole('radio', { name: 'Foto real da armadilha' }))
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.type(screen.getByLabelText('Identificador'), 'ARM-FOTO')
+    await usuario.click(screen.getByRole('radio', { name: 'Foto real' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     expect(await screen.findByText(/Escolha a imagem da foto real/)).toBeVisible()
     expect(createArmadilha).not.toHaveBeenCalled()
@@ -343,11 +351,11 @@ describe('CadastroArmadilhaPage', () => {
     vi.mocked(sendFotoArmadilha).mockResolvedValue({ foto_tipo: 'real', foto_url: '/api/x' })
     renderCadastro('/armadilhas/nova')
     await screen.findByText('StickFly K-45', { selector: '.model-picker__selected-name' })
-    await usuario.type(screen.getByLabelText('Identificador *'), 'ARM-FOTO')
-    await usuario.click(screen.getByRole('radio', { name: 'Foto real da armadilha' }))
+    await usuario.type(screen.getByLabelText('Identificador'), 'ARM-FOTO')
+    await usuario.click(screen.getByRole('radio', { name: 'Foto real' }))
     const foto = new File(['x'], 'foto.jpg', { type: 'image/jpeg' })
     await usuario.upload(screen.getByLabelText('Arquivo da foto'), foto)
-    await usuario.click(screen.getByRole('button', { name: 'Cadastrar armadilha' }))
+    await usuario.click(screen.getByRole('button', { name: 'Cadastrar' }))
 
     await screen.findByText('Detalhe da armadilha arm-nova')
     expect(sendFotoArmadilha).toHaveBeenCalledWith('arm-nova', foto)
@@ -365,9 +373,9 @@ describe('CadastroArmadilhaPage', () => {
     renderCadastro('/armadilhas/arm-1/editar')
     await screen.findByDisplayValue('ARM-001')
 
-    expect(screen.getByRole('radio', { name: 'Foto real da armadilha' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Foto real' })).toBeChecked()
     await usuario.click(screen.getByRole('button', { name: 'Voltar à foto padrão' }))
-    await usuario.click(screen.getByRole('button', { name: 'Salvar alterações' }))
+    await usuario.click(screen.getByRole('button', { name: 'Salvar' }))
 
     await screen.findByText('Detalhe da armadilha arm-1')
     expect(deleteFotoArmadilha).toHaveBeenCalledWith('arm-1')

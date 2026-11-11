@@ -38,7 +38,11 @@ it('mostra lista vazia e cria operador sem campo de papel', async () => {
   const pessoa = await preencher()
   vi.mocked(listUsuarios).mockResolvedValue([conta])
   await pessoa.click(screen.getByRole('button', { name: 'Criar operador' }))
-  expect(await screen.findByRole('status')).toHaveTextContent('Conta criada')
+  expect(await screen.findByRole('status')).toHaveTextContent(
+    'Conta criada. Envie a senha por um canal seguro.',
+  )
+  expect(screen.getByText('A pessoa troca a senha ao entrar.')).toBeVisible()
+  expect(screen.queryByText('Gerencie o acesso da equipe ao TrapSight.')).not.toBeInTheDocument()
   expect(await screen.findByText(conta.email)).toBeVisible()
   expect(createUsuario).toHaveBeenCalledWith({
     nome: conta.nome, email: conta.email, senha: 'uma frase longa e segura 2026',

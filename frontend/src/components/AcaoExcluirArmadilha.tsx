@@ -93,14 +93,11 @@ export default function AcaoExcluirArmadilha({
       >
         <div className="space-y-4 p-5 sm:p-6">
           <div>
-            <p className="text-xs font-bold text-app-danger">
-              Remover equipamento
-            </p>
             <h2 className="mt-2 text-xl font-semibold" id="titulo-exclusao-armadilha">
               Remover {identificador} do painel?
             </h2>
             <p className="mt-2 text-sm leading-6 text-slate-700" id="descricao-exclusao-armadilha">
-              A armadilha deixa de aparecer no painel e não aceitará novas análises ou trocas de refil. As análises e os históricos de refil continuarão salvos e poderão ser consultados.
+              A armadilha sai do painel e não aceita novas análises ou trocas; o histórico permanece disponível para consulta.
             </p>
           </div>
           {erro ? <MensagemErro erro={erro} /> : null}

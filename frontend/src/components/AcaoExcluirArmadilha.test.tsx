@@ -45,7 +45,9 @@ describe('AcaoExcluirArmadilha', () => {
 
     const dialogo = screen.getByRole('dialog', { name: 'Remover ARM-001 do painel?' })
     expect(dialogo).toHaveAttribute('open')
-    expect(dialogo).toHaveTextContent('As análises e os históricos de refil continuarão salvos')
+    expect(dialogo).toHaveTextContent(
+      'A armadilha sai do painel e não aceita novas análises ou trocas; o histórico permanece disponível para consulta.',
+    )
     expect(deleteArmadilha).not.toHaveBeenCalled()
 
     await usuario.click(within(dialogo).getByRole('button', { name: 'Confirmar remoção' }))

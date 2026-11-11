@@ -65,7 +65,7 @@ export default function CampoFotoArmadilha({
           type="radio"
           value="padrao"
         />
-        <span>Foto padrão do modelo</span>
+        <span>Padrão do modelo</span>
       </label>
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-slate-900">
         <input
@@ -76,7 +76,7 @@ export default function CampoFotoArmadilha({
           type="radio"
           value="real"
         />
-        <span>Foto real da armadilha</span>
+        <span>Foto real</span>
       </label>
 
       {modo === 'real' ? (
@@ -87,7 +87,11 @@ export default function CampoFotoArmadilha({
             </label>
             <input
               accept="image/jpeg,.jpg,.jpeg,image/png,.png"
-              aria-describedby={erro ? 'foto-erro' : 'foto-ajuda'}
+              aria-describedby={
+                erro
+                  ? 'foto-ajuda foto-privacidade foto-erro'
+                  : 'foto-ajuda foto-privacidade'
+              }
               aria-invalid={erro ? true : undefined}
               className="mt-1 block w-full text-sm"
               id="foto-arquivo"
@@ -95,9 +99,14 @@ export default function CampoFotoArmadilha({
               onChange={escolherArquivo}
               type="file"
             />
-            <p className="mt-1 text-sm text-slate-700" id="foto-ajuda">
-              JPEG ou PNG, até 4 MB. A imagem é reduzida e os metadados (como a
-              localização do celular) são descartados.
+            <p
+              className={erro ? 'mt-1 text-sm text-slate-700' : 'sr-only'}
+              id="foto-ajuda"
+            >
+              JPEG ou PNG, até 4 MB.
+            </p>
+            <p className="mt-1 text-sm text-slate-700" id="foto-privacidade">
+              A imagem é reduzida e os metadados são removidos.
             </p>
             {erro ? (
               <p className="mt-1 text-sm font-medium text-red-800" id="foto-erro" role="alert">

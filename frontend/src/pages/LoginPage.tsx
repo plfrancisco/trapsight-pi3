@@ -44,7 +44,6 @@ function CampoLogin({
     <div className="login-campo">
       <label className="login-campo__rotulo" htmlFor={id}>
         {rotulo}
-        <span aria-hidden="true"> *</span>
       </label>
       <div className="login-campo__caixa" data-invalido={invalido ? 'true' : undefined}>
         <span aria-hidden="true" className="login-campo__icone">
@@ -193,18 +192,16 @@ export default function LoginPage() {
           <div className="login-brand">
             <MarcaTrapSight />
           </div>
-          <p className="login-form-content__eyebrow">ÁREA DO CLIENTE</p>
-          <h1>Bem-vindo de volta</h1>
-          <p className="login-form-content__intro">Entre para acompanhar as armadilhas</p>
+          <h1 className="sr-only">Entrar no TrapSight</h1>
 
           {motivoSaida === 'expirou' ? (
             <p className="login-expired-message" role="status">
-              Sua sessão expirou. Entre novamente.
+              Sessão expirada. Entre de novo.
             </p>
           ) : null}
           {motivoSaida === 'inativo' ? (
             <p className="login-expired-message" role="status">
-              Sua sessão foi encerrada após 20 minutos sem uso. Entre novamente.
+              Sessão encerrada por inatividade.
             </p>
           ) : null}
 
@@ -260,7 +257,7 @@ export default function LoginPage() {
                   'Entrar'
                 )}
               </Botao>
-              <p className="login-ajuda">Esqueceu a senha? Fale com o administrador para redefini-la.</p>
+              <p className="login-ajuda">Esqueceu a senha? Fale com o administrador.</p>
             </form>
           )}
         </main>

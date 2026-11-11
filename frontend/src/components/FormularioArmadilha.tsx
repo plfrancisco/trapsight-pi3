@@ -166,17 +166,9 @@ export default function FormularioArmadilha({
   return (
     <div className="page-stack mx-auto max-w-3xl">
       <header className="page-header">
-        <p className="page-kicker">
-          Cadastro de equipamento
-        </p>
         <h1 className="page-title">
           {titulo}
         </h1>
-        <p className="page-description">
-          {id
-            ? 'Atualize os dados de identificação e localização da armadilha.'
-            : 'Informe os dados da armadilha para iniciar o acompanhamento.'}
-        </p>
       </header>
 
       <form
@@ -263,11 +255,10 @@ export default function FormularioArmadilha({
                 }}
                 type="checkbox"
               />
-              <span>Criar o primeiro refil agora</span>
+              <span>Iniciar o primeiro refil agora</span>
             </label>
             <p className="ml-8 text-sm leading-6 text-slate-700">
-              Sem refil ativo, a armadilha não aceita análises. A data de hoje
-              já vem preenchida para iniciar o primeiro refil.
+              Sem refil ativo não há análises.
             </p>
           </div>
         ) : null}
@@ -295,7 +286,7 @@ export default function FormularioArmadilha({
             type="submit"
             variante="primario"
           >
-            {enviando ? 'Salvando…' : id ? 'Salvar alterações' : 'Cadastrar armadilha'}
+            {enviando ? 'Salvando…' : id ? 'Salvar' : 'Cadastrar'}
           </Botao>
           <LinkBotao to={id ? `/armadilhas/${id}` : '/'} variante="discreto">
             Cancelar

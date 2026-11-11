@@ -38,7 +38,7 @@ export default function SeletorModelo({
   return (
     <div className="space-y-2">
       <label className="block text-sm font-semibold text-app-foreground" id="modelo-label">
-        Modelo da armadilha <span aria-hidden="true">*</span>
+        Modelo da armadilha
       </label>
       <input name="modelo_id" type="hidden" value={selecionado ?? ''} />
       <details
@@ -49,6 +49,7 @@ export default function SeletorModelo({
         <summary
           aria-describedby={erro ? 'modelo-erro' : undefined}
           aria-labelledby="modelo-label modelo-valor"
+          aria-required="true"
           className="model-picker__trigger"
           ref={resumoRef}
         >

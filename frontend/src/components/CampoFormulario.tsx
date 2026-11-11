@@ -12,6 +12,8 @@ interface CampoFormularioProps {
   obrigatorio?: boolean
   somenteLeitura?: boolean
   descricao?: string
+  /** Mantém a regra da senha visível antes do preenchimento. */
+  descricaoSempreVisivel?: boolean
   erro?: string | null
   referencia?: Ref<HTMLInputElement>
   onChange?: ChangeEventHandler<HTMLInputElement>
@@ -29,6 +31,7 @@ export default function CampoFormulario({
   obrigatorio = false,
   somenteLeitura = false,
   descricao,
+  descricaoSempreVisivel = false,
   erro,
   referencia,
   onChange,
@@ -44,11 +47,11 @@ export default function CampoFormulario({
     <div className="space-y-2">
       <label className="block text-sm font-semibold text-app-foreground" htmlFor={id}>
         {rotulo}
-        {obrigatorio ? <span aria-hidden="true"> *</span> : null}
       </label>
       <input
         aria-describedby={descricoes || undefined}
         aria-invalid={erro ? true : undefined}
+        aria-required={obrigatorio ? true : undefined}
         autoComplete={autoComplete}
         autoCapitalize={tipo === 'email' ? 'none' : undefined}
         spellCheck={tipo === 'email' ? false : undefined}
@@ -65,7 +68,14 @@ export default function CampoFormulario({
         value={somenteLeitura ? valorPadrao ?? '' : undefined}
       />
       {descricao ? (
-        <p className="text-sm leading-5 text-app-muted" id={`${id}-ajuda`}>
+        <p
+          className={
+            erro || descricaoSempreVisivel
+              ? 'text-sm leading-5 text-app-muted'
+              : 'sr-only'
+          }
+          id={`${id}-ajuda`}
+        >
           {descricao}
         </p>
       ) : null}

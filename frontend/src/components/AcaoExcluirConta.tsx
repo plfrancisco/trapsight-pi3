@@ -101,7 +101,6 @@ export default function AcaoExcluirConta({
         {aberto ? (
         <div className="space-y-4 p-5 sm:p-6">
           <div>
-            <p className="text-xs font-bold text-app-danger">Exclusão permanente</p>
             <h2 className="mt-2 text-xl font-semibold" id={`${id}-titulo-exclusao`}>
               Excluir a conta de {nome}?
             </h2>
@@ -110,7 +109,7 @@ export default function AcaoExcluirConta({
               className="mt-2 text-sm leading-6 text-slate-700"
               id={`${id}-descricao-exclusao`}
             >
-              A pessoa perderá o acesso imediatamente e as sessões abertas serão removidas. Essa ação não pode ser desfeita.
+              A conta será removida e todas as sessões serão encerradas; a exclusão é permanente.
             </p>
           </div>
           {erro ? <MensagemErro erro={erro} /> : null}

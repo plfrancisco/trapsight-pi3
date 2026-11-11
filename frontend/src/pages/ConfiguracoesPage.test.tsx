@@ -78,12 +78,14 @@ describe('ConfiguracoesPage', () => {
     expect(alternarTema).toHaveBeenCalledTimes(1)
   })
 
-  it('leva à troca de senha a partir da segurança da conta', async () => {
+  it('mostra a consequência e abre a troca de senha', async () => {
     const usuario = userEvent.setup()
     renderizar('escuro')
 
-    expect(screen.getByRole('heading', { name: 'Segurança da conta' })).toBeVisible()
-    await usuario.click(screen.getByRole('link', { name: /Alterar senha/ }))
+    const link = screen.getByRole('link', { name: /Alterar senha/ })
+    expect(link).toHaveTextContent('Encerra as outras sessões')
+    expect(screen.queryByRole('heading', { name: 'Segurança da conta' })).not.toBeInTheDocument()
+    await usuario.click(link)
 
     expect(await screen.findByText('Tela de troca de senha')).toBeVisible()
   })

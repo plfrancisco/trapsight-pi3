@@ -43,7 +43,7 @@ const montar = () =>
 
 async function preencher(email: string, senha: string) {
   const pessoa = userEvent.setup()
-  await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+  await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
   if (email) await pessoa.type(screen.getByLabelText(/E-mail/), email)
   if (senha) await pessoa.type(screen.getByLabelText(/Senha/), senha)
   await pessoa.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -97,10 +97,10 @@ afterEach(() => {
 describe('LoginPage', () => {
   it('apresenta os campos com rótulo e os atributos de preenchimento corretos', async () => {
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
-    const email = screen.getByLabelText(/E-mail/)
-    const senha = screen.getByLabelText(/Senha/)
+    const email = screen.getByLabelText('E-mail')
+    const senha = screen.getByLabelText('Senha')
     expect(email).toHaveAttribute('type', 'email')
     expect(email).toHaveAttribute('autocomplete', 'username')
     expect(senha).toHaveAttribute('type', 'password')
@@ -110,7 +110,7 @@ describe('LoginPage', () => {
   it('permite colar a senha (gerenciadores de senha)', async () => {
     const pessoa = userEvent.setup()
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
     await pessoa.click(screen.getByLabelText(/Senha/))
     await pessoa.paste('senha-colada-do-gerenciador')
@@ -210,7 +210,7 @@ describe('LoginPage', () => {
 
   it('informa que a senha é redefinida pelo administrador (não há recuperação por e-mail)', async () => {
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
     expect(screen.getByText(/Fale com o administrador/)).toBeVisible()
   })
@@ -239,7 +239,7 @@ describe('LoginPage', () => {
     })
 
     montar()
-    expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Entrar no TrapSight' })).toHaveClass('sr-only')
     expect(screen.getByLabelText(/E-mail/)).toBeVisible()
   })
 
@@ -250,7 +250,7 @@ describe('LoginPage', () => {
     })
 
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
     expect(await screen.findByRole('complementary', { name: 'Instalar o TrapSight' })).toBeVisible()
     expect(screen.getByText(/Compartilhar e depois em Adicionar à Tela de Início/)).toBeVisible()
@@ -266,7 +266,7 @@ describe('LoginPage', () => {
     })
 
     const primeiraMontagem = montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
     act(() => window.dispatchEvent(evento))
     expect(await screen.findByRole('complementary', { name: 'Instalar o TrapSight' })).toBeVisible()
     await pessoa.click(screen.getByRole('button', { name: 'Dispensar convite de instalação' }))
@@ -276,22 +276,22 @@ describe('LoginPage', () => {
 
     primeiraMontagem.unmount()
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
     expect(screen.queryByRole('complementary', { name: 'Instalar o TrapSight' })).not.toBeInTheDocument()
   })
 
-  it('mostra o título e o subtítulo do novo visual e a logo acima do formulário', async () => {
+  it('mantém o título acessível, remove o subtítulo e mostra a logo', async () => {
     montar()
 
-    expect(await screen.findByRole('heading', { name: 'Bem-vindo de volta' })).toBeVisible()
-    expect(screen.getByText('Entre para acompanhar as armadilhas')).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Entrar no TrapSight' })).toHaveClass('sr-only')
+    expect(screen.queryByText('Entre para acompanhar as armadilhas')).not.toBeInTheDocument()
     expect(screen.getAllByRole('img', { name: 'TrapSight' }).length).toBeGreaterThan(0)
   })
 
   it('alterna entre mostrar e ocultar a senha sem enviar o formulário nem tirar o foco do campo', async () => {
     const pessoa = userEvent.setup()
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
     const senha = screen.getByLabelText(/Senha/)
     await pessoa.type(senha, 'senha-visivel-no-teste')
 
@@ -314,7 +314,7 @@ describe('LoginPage', () => {
   it('segue a ordem de foco: e-mail, senha, mostrar senha e entrar', async () => {
     const pessoa = userEvent.setup()
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
     await pessoa.click(screen.getByLabelText(/E-mail/))
     await pessoa.tab()
@@ -359,7 +359,7 @@ describe('LoginPage', () => {
 
   it('oferece o controle de tema como chip no rodapé', async () => {
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
 
     const chip = screen.getByRole('button', { name: /Ativar tema (claro|escuro)/ })
     expect(chip).toHaveTextContent(/^(Claro|Escuro)$/)
@@ -375,7 +375,7 @@ describe('LoginPage', () => {
     })
 
     montar()
-    await screen.findByRole('heading', { name: 'Bem-vindo de volta' })
+    await screen.findByRole('heading', { name: 'Entrar no TrapSight' })
     act(() => window.dispatchEvent(evento))
 
     await pessoa.click(await screen.findByRole('button', { name: 'Instalar app' }))

@@ -5,6 +5,7 @@ import Botao from '../components/Botao'
 import CampoFormulario from '../components/CampoFormulario'
 import MensagemErro from '../components/MensagemErro'
 import {
+  SENHA_TAMANHO_MAXIMO,
   SENHA_TAMANHO_MINIMO,
   mensagemDeTrocaSenha,
   validateNovaSenha,
@@ -54,18 +55,14 @@ export default function AlterarSenhaPage() {
   return (
     <div className="page-stack mx-auto max-w-xl">
       <header className="page-header">
-        <p className="page-kicker">Segurança da conta</p>
         <h1 className="page-title">
           Alterar senha
         </h1>
-        <p className="page-description">
-          Ao trocar a senha, as suas outras sessões são encerradas.
-        </p>
       </header>
 
       {usuario?.troca_senha_pendente ? (
         <p className="text-app-muted" role="status">
-          Para começar, substitua a senha inicial definida pelo gerente.
+          Troque a senha inicial para continuar.
         </p>
       ) : null}
 
@@ -74,7 +71,7 @@ export default function AlterarSenhaPage() {
           className="success-message"
           role="status"
         >
-          Senha alterada. As outras sessões foram encerradas.
+          Senha alterada.
           <Link className="ml-2 underline" to="/">Voltar ao painel</Link>
         </div>
       ) : null}
@@ -107,7 +104,8 @@ export default function AlterarSenhaPage() {
         />
         <CampoFormulario
           autoComplete="new-password"
-          descricao={`Use ao menos ${SENHA_TAMANHO_MINIMO} caracteres, com letras e números.`}
+          descricao={`${SENHA_TAMANHO_MINIMO} a ${SENHA_TAMANHO_MAXIMO} caracteres, com letra e número`}
+          descricaoSempreVisivel
           id="senha-nova"
           nome="senha_nova"
           obrigatorio
@@ -122,9 +120,12 @@ export default function AlterarSenhaPage() {
           rotulo="Confirmar nova senha"
           tipo="password"
         />
-        <Botao disabled={enviando} type="submit" variante="primario">
-          {enviando ? 'Salvando…' : 'Alterar senha'}
-        </Botao>
+        <div className="flex flex-wrap items-center gap-3">
+          <Botao disabled={enviando} type="submit" variante="primario">
+            {enviando ? 'Salvando…' : 'Alterar senha'}
+          </Botao>
+          <p className="text-sm text-app-muted">Encerra as outras sessões</p>
+        </div>
       </form>
     </div>
   )

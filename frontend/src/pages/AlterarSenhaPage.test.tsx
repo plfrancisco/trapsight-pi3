@@ -63,11 +63,13 @@ describe('AlterarSenhaPage', () => {
     expect(screen.getByLabelText(/Confirmar nova senha/)).toHaveAttribute('autocomplete', 'new-password')
   })
 
-  it('explica o mínimo de caracteres e a exigência de letras e números', async () => {
+  it('mantém a regra da nova senha visível junto ao campo', async () => {
     montar()
     await screen.findByRole('heading', { name: 'Alterar senha' })
 
-    expect(screen.getByText(/ao menos 8 caracteres, com letras e números/)).toBeVisible()
+    const regra = screen.getByText('8 a 128 caracteres, com letra e número')
+    expect(regra).toBeVisible()
+    expect(regra).not.toHaveClass('sr-only')
     expect(screen.queryByText(/maiúscula|símbolo/i)).not.toBeInTheDocument()
   })
 

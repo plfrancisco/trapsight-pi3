@@ -45,7 +45,9 @@ describe('AcaoExcluirConta', () => {
 
     const dialogo = screen.getByRole('dialog', { name: 'Excluir a conta de Ana Souza?' })
     expect(dialogo).toHaveTextContent('ana@exemplo.com')
-    expect(dialogo).toHaveTextContent('Essa ação não pode ser desfeita')
+    expect(dialogo).toHaveTextContent(
+      'A conta será removida e todas as sessões serão encerradas; a exclusão é permanente.',
+    )
     expect(deleteUsuario).not.toHaveBeenCalled()
 
     await usuario.click(within(dialogo).getByRole('button', { name: 'Confirmar exclusão' }))

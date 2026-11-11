@@ -53,7 +53,6 @@ export default function ContasPage() {
     <div className="page-stack">
       <header className="page-header">
         <h1 className="page-title">Contas</h1>
-        <p className="page-description">Gerencie o acesso da equipe ao TrapSight.</p>
       </header>
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <section aria-labelledby="contas-titulo" className="min-w-0 rounded-2xl border border-app-border bg-app-surface p-5">
@@ -104,8 +103,8 @@ export default function ContasPage() {
         </section>
         <section aria-labelledby="criar-operador-titulo" className="form-panel rounded-2xl border border-app-border bg-app-surface p-5">
           <h2 className="text-lg font-semibold text-app-foreground" id="criar-operador-titulo">Criar operador</h2>
-          <p className="mt-2 text-sm leading-6 text-app-muted">Defina uma senha inicial. A pessoa deverá trocá-la ao entrar.</p>
-          {sucesso ? <p className="success-message mt-4" role="status">Conta criada. Compartilhe a senha inicial por um canal seguro.</p> : null}
+          <p className="mt-2 text-sm leading-6 text-app-muted">A pessoa troca a senha ao entrar.</p>
+          {sucesso ? <p className="success-message mt-4" role="status">Conta criada. Envie a senha por um canal seguro.</p> : null}
           <form aria-label="Criar operador" className="mt-6 space-y-5" noValidate onSubmit={(evento) => void criar(evento)} ref={formularioRef}>
             {erroCriacao ? <MensagemErro erro={erroCriacao} /> : null}
             <CampoFormulario id="conta-nome" nome="nome" placeholder="Ex.: Ana Silva…" rotulo="Nome" autoComplete="name" obrigatorio />
