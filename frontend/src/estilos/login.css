@@ -270,11 +270,25 @@
 }
 
 .login-page .login-rodape .theme-toggle {
+  /* A regra base do botão de tema é da barra lateral escura (texto claro, sem fundo): aqui o chip
+     precisa de cor, fundo e borda próprios, ou some no tema claro. */
+  width: auto;
+  height: auto;
   min-width: 0;
   min-height: 44px;
+  flex-basis: auto;
   padding: 0 16px;
+  border: 1px solid var(--app-line);
   border-radius: var(--login-raio-pilula);
+  color: var(--app-muted);
+  background: var(--app-surface-soft);
   box-shadow: none;
+}
+
+.login-page .login-rodape .theme-toggle:hover {
+  border-color: color-mix(in srgb, var(--app-primary) 42%, var(--app-line));
+  color: var(--app-primary-strong);
+  background: var(--app-primary-soft);
 }
 
 .login-page .login-rodape .theme-toggle__label {
