@@ -83,7 +83,7 @@ export default function TrocaRefil({
         onClick={abrirConfirmacao}
         variante="primario"
       >
-        {temRefilAtivo ? 'Registrar troca de refil' : 'Registrar refil'}
+        {temRefilAtivo ? 'Trocar refil' : 'Registrar refil'}
       </Botao>
       <dialog
         aria-describedby="descricao-confirmacao-troca"
@@ -98,7 +98,7 @@ export default function TrocaRefil({
               className="refill-confirmation-dialog__title text-lg font-semibold"
               id="titulo-confirmacao-troca"
             >
-              Confirmar troca de refil
+              Confirmar troca
             </h2>
             <p
               className="refill-confirmation-dialog__copy mt-2 text-sm leading-6"

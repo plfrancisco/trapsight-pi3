@@ -39,11 +39,12 @@ function renderFila(armadilhas: ArmadilhaLista[]) {
 }
 
 describe('Fila de ação', () => {
-  it('mostra zero e uma orientação clara quando não há prioridade', () => {
+  it('mostra uma linha de sucesso sem o painel quando não há prioridade', () => {
     renderFila([])
 
-    expect(screen.getByText('0 ações')).toBeVisible()
-    expect(screen.getByText('Nenhuma ação necessária hoje.')).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('Tudo em ordem')
+    expect(screen.queryByRole('region', { name: 'Fila de ação' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/\d+ ações?/)).not.toBeInTheDocument()
   })
 
   it('inclui atenção e troca na ordem recebida, com prazo e ação apropriados', () => {

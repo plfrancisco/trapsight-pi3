@@ -35,9 +35,8 @@ describe('ResultadoAnalise', () => {
       'src',
       'http://localhost:8000/api/analises/analise-1/mascara',
     )
-    expect(
-      screen.getByText('Área coberta da placa, marcada pelo modelo'),
-    ).toBeVisible()
+    expect(screen.getByText('Área coberta da placa, marcada pelo modelo')).toBeInTheDocument()
+    expect(screen.queryByText('Imagem analisada')).not.toBeInTheDocument()
     expect(screen.queryByRole('button')).not.toBeInTheDocument()
   })
 

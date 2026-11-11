@@ -27,9 +27,6 @@ export default function ResultadoAnalise({ analise }: ResultadoAnaliseProps) {
       </h2>
 
       <figure className="analysis-result__figure">
-        <figcaption className="analysis-result__figure-title">
-          Imagem analisada
-        </figcaption>
         <ImagemAnalise
           analiseId={analise.id}
           descricao="enviada para análise da armadilha"

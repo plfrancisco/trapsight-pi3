@@ -1,6 +1,5 @@
 import { Link } from 'react-router'
 import AnelProgresso from './AnelProgresso'
-import { formatDiasAteSaturar } from '../lib/formatacao'
 import { formatIndiceSaturacao, indiceSaturacao } from '../lib/saturacao'
 import type { ArmadilhaLista } from '../services/tipos'
 import FotoArmadilha from './FotoArmadilha'
@@ -14,6 +13,11 @@ function percentualCompacto(percentual: number | null, limiar: number): string {
   if (percentual === null) return '—'
   const indice = indiceSaturacao(percentual, limiar)
   return `${new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 }).format(indice)}%`
+}
+
+function formatarPrazoCompacto(dias: number | null): string {
+  if (dias === null || !Number.isFinite(dias)) return '—'
+  return `${Math.max(0, Math.ceil(dias))} d`
 }
 
 /** Apresenta o estado do refil e mantém o cartão como atalho para o detalhe. */
@@ -32,7 +36,7 @@ export default function CartaoArmadilha({ armadilha }: CartaoArmadilhaProps) {
 
   return (
     <Link
-      aria-label={`Ver detalhes da armadilha ${armadilha.identificador}`}
+      aria-label={`Ver ${armadilha.identificador}`}
       className="trap-card-link"
       to={`/armadilhas/${armadilha.id}`}
     >
@@ -74,25 +78,13 @@ export default function CartaoArmadilha({ armadilha }: CartaoArmadilhaProps) {
             />
             <div className="trap-card__reading-copy">
               {temLeitura ? (
-                <>
-                  <p className="trap-card__forecast-label">Até saturar</p>
-                  <p className="trap-card__forecast-value">
-                    {formatDiasAteSaturar(armadilha.dias_ate_saturar)}
-                  </p>
-                </>
+                <p className="trap-card__forecast-value">
+                  {formatarPrazoCompacto(armadilha.dias_ate_saturar)}
+                </p>
               ) : (
                 <p className="trap-card__notice">Sem leitura</p>
               )}
             </div>
-          </div>
-
-          <div className="trap-card__footer">
-            <span aria-hidden="true" className="trap-card__details-link">
-              Ver detalhes
-              <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
-                <path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
-              </svg>
-            </span>
           </div>
         </div>
       </article>

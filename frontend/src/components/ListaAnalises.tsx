@@ -23,17 +23,12 @@ export default function ListaAnalises({
 
   return (
     <section aria-labelledby="titulo-analises" className="analysis-history-section">
-      <div className="mb-4">
-        <h2
-          className="section-title"
-          id="titulo-analises"
-        >
-          Análises
-        </h2>
-        <p className="section-description mt-1">
+      <h2 className="section-title mb-4" id="titulo-analises">
+        Análises
+        <span className="sr-only">
           {historicoCompleto ? 'Histórico completo' : 'Histórico do ciclo atual'}
-        </p>
-      </div>
+        </span>
+      </h2>
       <ul className="analysis-history-grid grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {[...analises].reverse().map((analise) => {
           const instante = formatDataHora(analise.analisado_em)

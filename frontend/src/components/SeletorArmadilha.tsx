@@ -28,10 +28,7 @@ export default function SeletorArmadilha({
 }: SeletorArmadilhaProps) {
   if (carregando) {
     return (
-      <section aria-labelledby="titulo-formulario-analise" className="analysis-picker-state space-y-5">
-        <h2 className="section-title" id="titulo-formulario-analise">
-          Preparando envio
-        </h2>
+      <section aria-busy="true" aria-label="Armadilhas" className="analysis-picker-state space-y-5">
         <EstadoCarregando />
       </section>
     )
@@ -39,10 +36,7 @@ export default function SeletorArmadilha({
 
   if (erro) {
     return (
-      <section aria-labelledby="titulo-formulario-analise" className="analysis-picker-state space-y-5">
-        <h2 className="section-title" id="titulo-formulario-analise">
-          Seleção da armadilha
-        </h2>
+      <section aria-label="Armadilhas" className="analysis-picker-state space-y-5">
         <MensagemErro
           erro={
             erro instanceof ApiError
@@ -66,7 +60,7 @@ export default function SeletorArmadilha({
               Cadastrar armadilha
             </LinkBotao>
           }
-          descricao="Cadastre uma armadilha antes de iniciar uma análise."
+          descricao="Cadastre uma armadilha."
           titulo="Nenhuma armadilha cadastrada"
         />
       </div>

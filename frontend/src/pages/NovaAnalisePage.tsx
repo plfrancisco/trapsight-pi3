@@ -20,7 +20,6 @@ import {
 import { useCarregamento } from '../hooks/useCarregamento'
 import { createAnalise } from '../services/analises'
 import { listArmadilhas } from '../services/armadilhas'
-import { TIMEOUT_UPLOAD_MS } from '../services/http'
 import type { Analise } from '../services/tipos'
 
 /** Tempo que a barra fica em 100% antes de o resultado aparecer. */
@@ -160,7 +159,6 @@ export default function NovaAnalisePage() {
           }}
           onChangeArquivo={changeArquivo}
           onSubmit={sendAnalise}
-          timeoutUploadMs={TIMEOUT_UPLOAD_MS}
         />
       </SeletorArmadilha>
     </div>

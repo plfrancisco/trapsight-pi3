@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useOutletContext } from 'react-router'
+import { useAuth } from '../auth/useAuth'
 import Botao from '../components/Botao'
 import CartaoArmadilha from '../components/CartaoArmadilha'
 import LinkBotao from '../components/LinkBotao'
@@ -36,6 +37,8 @@ function filtrarArmadilhas(armadilhas: ArmadilhaLista[], termo: string): Armadil
 
 /** Apresenta o que pede ação hoje e as armadilhas que sustentam essa fila. */
 export default function DashboardPage() {
+  const { usuario } = useAuth()
+  const primeiroNome = usuario?.nome.trim().split(/\s+/)[0]
   const loadArmadilhas = useCallback(
     (signal: AbortSignal) => listArmadilhas(signal),
     [],
@@ -60,11 +63,9 @@ export default function DashboardPage() {
   return (
     <div className="dashboard-page page-stack">
       <header className="dashboard-hero">
-        <p className="page-kicker">Monitoramento da operação</p>
-        <h1 className="dashboard-hero__title">Visão geral</h1>
-        <p className="dashboard-hero__description">
-          Prioridades de hoje, leituras de saturação e tempo previsto para a próxima troca.
-        </p>
+        <h1 className="dashboard-hero__title">
+          {primeiroNome ? `Olá, ${primeiroNome}` : 'Início'}
+        </h1>
       </header>
 
       <ResumoArmadilha armadilhas={dados === null ? null : armadilhasDaBusca} />
@@ -79,22 +80,13 @@ export default function DashboardPage() {
       <section aria-labelledby="titulo-armadilhas" className="dashboard-section">
         <div className="section-heading">
           <div>
-            <h2 className="section-title" id="titulo-armadilhas">
-              Armadilhas monitoradas
-            </h2>
-            <p className="section-description">
-              {termoBusca.trim()
-                ? `Resultados para “${termoBusca.trim()}”.`
-                : 'Cada cartão mostra a leitura mais recente e o prazo até a saturação.'}
-            </p>
+            <h2 className="section-title" id="titulo-armadilhas">Armadilhas</h2>
           </div>
           {atualizando ? (
             <span className="section-count" role="status">Atualizando…</span>
           ) : dados !== null ? (
-            <span className="section-count">
-              {armadilhasVisiveis.length === 1
-                ? '1 armadilha'
-                : `${armadilhasVisiveis.length} armadilhas`}
+            <span aria-label={`${armadilhasVisiveis.length} armadilhas`} className="section-count">
+              {armadilhasVisiveis.length}
             </span>
           ) : null}
         </div>
@@ -154,7 +146,7 @@ export default function DashboardPage() {
           <section aria-labelledby="titulo-vazio" className="empty-state-panel">
             <h3 className="section-title" id="titulo-vazio">Nenhuma armadilha cadastrada</h3>
             <p className="section-description">
-              Cadastre a primeira armadilha para começar a acompanhar as leituras e os refis.
+              Cadastre a primeira armadilha para começar.
             </p>
             <LinkBotao to="/armadilhas/nova" variante="primario">
               Cadastrar primeira armadilha

@@ -117,6 +117,15 @@
 .detail-page .analysis-history-card__image { border-radius: var(--app-raio-controle, 16px); }
 .detail-page .button { min-height: 44px; border-radius: var(--app-raio-pilula, 999px); }
 .detail-page .refill-confirmation-dialog { border-radius: var(--app-raio-cartao, 26px); }
+.detail-page :is(.detail-coverage__hint, .analysis-frame-card__eyebrow, .detail-evolution > div > p) {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
 .detail-page :is(a, button, summary, [tabindex="0"]):focus-visible {
   outline: 3px solid var(--app-focus);
   outline-offset: 3px;

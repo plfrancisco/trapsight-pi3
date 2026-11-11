@@ -48,7 +48,7 @@ export default function ResumoRefil({
             {status ? <StatusBadge status={status} /> : <p>Sem leitura</p>}
             <p className="refill-summary__forecast">
               {diasAteSaturar !== null && diasAteSaturar > 0
-                ? `Troca prevista em ${diasAteSaturar} ${diasAteSaturar === 1 ? 'dia' : 'dias'}`
+                ? `Troca em ${diasAteSaturar} d`
                 : formatDiasAteSaturar(diasAteSaturar)}
             </p>
           </div>
@@ -68,9 +68,7 @@ export default function ResumoRefil({
           </dl>
         </>
       ) : (
-        <p className="mt-3 text-sm leading-6 text-slate-700">
-          Sem refil ativo. Registre um refil para iniciar o acompanhamento da saturação.
-        </p>
+        <p className="mt-3 text-sm leading-6 text-slate-700">Sem refil ativo</p>
       )}
     </section>
   )

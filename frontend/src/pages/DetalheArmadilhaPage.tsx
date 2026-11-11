@@ -46,7 +46,7 @@ export default function DetalheArmadilhaPage() {
     return (
       <div className="space-y-4">
         <h1 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">
-          Detalhe da armadilha
+          Armadilha
         </h1>
         <EstadoCarregando />
       </div>
@@ -151,13 +151,13 @@ export default function DetalheArmadilhaPage() {
           <EstadoVazio
             acao={armadilha.removida_em ? undefined : (
               <LinkBotao to="/analises/nova" variante="primario">
-                Enviar a primeira imagem
+                Nova análise
               </LinkBotao>
             )}
             descricao={armadilha.removida_em
-              ? 'Esta armadilha não possui análises registradas.'
-              : 'Envie uma imagem para iniciar o histórico de saturação deste ciclo.'}
-            titulo={armadilha.removida_em ? 'Nenhuma análise no histórico' : 'Nenhuma análise neste refil'}
+              ? 'Sem análises registradas.'
+              : 'Envie a primeira análise.'}
+            titulo={armadilha.removida_em ? 'Histórico vazio' : 'Sem análises'}
           />
         </section>
       ) : !armadilha.removida_em ? (

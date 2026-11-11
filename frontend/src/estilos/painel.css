@@ -182,6 +182,25 @@
   background: var(--app-surface-soft);
 }
 
+.alert-panel__clear {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--app-line);
+  border-radius: var(--app-raio-cartao-pequeno, 20px);
+  color: var(--app-status-ok-ink);
+  background: var(--app-status-ok-soft);
+  font-weight: 600;
+}
+
+.alert-panel__clear svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+
 .alert-panel__list {
   margin-top: 14px;
 }

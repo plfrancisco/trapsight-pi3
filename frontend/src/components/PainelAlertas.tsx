@@ -30,7 +30,7 @@ export default function PainelAlertas({
   erro,
   instanteReferencia,
 }: PainelAlertasProps) {
-  const consultaConcluida = !carregando && !erro
+  const consultaConcluida = armadilhas !== null && !carregando && !erro
   const prioridades = consultaConcluida
     ? (armadilhas ?? []).filter(
         (armadilha) => armadilha.status === 'trocar' || armadilha.status === 'atencao',
@@ -38,6 +38,19 @@ export default function PainelAlertas({
     : []
 
   const temTrocaUrgente = prioridades.some((armadilha) => armadilha.status === 'trocar')
+
+  if (!carregando && !erro && armadilhas === null) return null
+
+  if (consultaConcluida && prioridades.length === 0) {
+    return (
+      <p className="alert-panel__clear" role="status">
+        <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
+          <path d="m4.5 10.5 3.4 3.4 7.6-7.8" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8" />
+        </svg>
+        <span>Tudo em ordem</span>
+      </p>
+    )
+  }
 
   return (
     <section
@@ -47,7 +60,6 @@ export default function PainelAlertas({
       <div className="alert-panel__header">
         <div className="alert-panel__title-group">
           <div>
-            <p className="alert-panel__eyebrow">A próxima ação da operação</p>
             <h2 className="alert-panel__title" id="titulo-painel-alertas">Fila de ação</h2>
           </div>
         </div>
@@ -64,11 +76,6 @@ export default function PainelAlertas({
       {erro ? (
         <p className="alert-panel__message" role="status">
           Não foi possível carregar as prioridades agora.
-        </p>
-      ) : null}
-      {consultaConcluida && prioridades.length === 0 ? (
-        <p className="alert-panel__message alert-panel__message--clear">
-          Nenhuma ação necessária hoje.
         </p>
       ) : null}
       {consultaConcluida && prioridades.length > 0 ? (

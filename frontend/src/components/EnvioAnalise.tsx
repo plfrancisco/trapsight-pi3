@@ -22,7 +22,6 @@ interface EnvioAnaliseProps {
   onChangeArquivo: ChangeEventHandler<HTMLInputElement>
   onCancel: () => void
   onSubmit: FormEventHandler<HTMLFormElement>
-  timeoutUploadMs: number
 }
 
 /** Seleciona a armadilha, valida o arquivo e controla o envio da análise.
@@ -42,7 +41,6 @@ export default function EnvioAnalise({
   onChangeArquivo,
   onCancel,
   onSubmit,
-  timeoutUploadMs,
 }: EnvioAnaliseProps) {
   const semRefilAtivo = armadilhaSelecionada?.refil_ativo === null
 
@@ -88,8 +86,11 @@ export default function EnvioAnalise({
       ) : null}
 
       <div className={`analysis-form__field analysis-form__file-field space-y-2${enviando ? ' analysis-form__file-field--oculta' : ''}`}>
-        <label className="block text-sm font-semibold text-slate-900" htmlFor="arquivo-imagem">
-          Imagem da armadilha
+        <label className="analysis-form__file-label block text-sm font-semibold text-slate-900" htmlFor="arquivo-imagem">
+          <svg aria-hidden="true" fill="none" viewBox="0 0 20 20">
+            <path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12.5v3A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5v-3" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.6" />
+          </svg>
+          <span>Escolher foto</span>
         </label>
         <input
           accept="image/jpeg,.jpg,.jpeg,image/png,.png"
@@ -112,12 +113,11 @@ export default function EnvioAnalise({
           </p>
         ) : (
           <p className="text-sm leading-5 text-slate-700" id="ajuda-arquivo-imagem">
-            JPEG ou PNG, até 4 MB. A API ainda verifica o conteúdo real e a
-            resolução da imagem.
+            JPG ou PNG · até 4 MB
           </p>
         )}
         {arquivo && !erroArquivo ? (
-          <p className="text-sm text-slate-700">Arquivo selecionado: {arquivo.name}</p>
+          <p className="text-sm text-slate-700">{arquivo.name}</p>
         ) : null}
       </div>
 
@@ -125,9 +125,6 @@ export default function EnvioAnalise({
         <div className="analysis-upload-state space-y-3 rounded-xl bg-emerald-50 p-4">
           <BarraProgressoAnalise concluido={concluindo} />
           <div className="analysis-upload-state__footer flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="analysis-upload-state__hint text-xs leading-5 text-emerald-900">
-              O processamento pode levar até {timeoutUploadMs / 1000} segundos.
-            </p>
             {concluindo ? null : (
               <Botao onClick={onCancel} variante="secundario">
                 Cancelar
@@ -150,7 +147,7 @@ export default function EnvioAnalise({
           type="submit"
           variante="primario"
         >
-          {enviando ? 'Analisando…' : 'Enviar para análise'}
+          Analisar
         </Botao>
       </div>
     </form>

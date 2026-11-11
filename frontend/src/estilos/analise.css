@@ -65,6 +65,20 @@
   font-weight: 600;
 }
 
+.analysis-form__file-label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.analysis-form__file-label svg {
+  width: 20px;
+  height: 20px;
+  color: var(--app-primary-strong);
+}
+
 .analysis-form select,
 .analysis-form input[type="file"] {
   min-height: 48px;
@@ -250,13 +264,6 @@
   border-top: 1px solid var(--app-line);
 }
 
-.analysis-upload-state__hint {
-  margin: 0;
-  color: var(--app-muted);
-  font-size: 0.76rem;
-  line-height: 1.45;
-}
-
 .analysis-upload-state__footer .button {
   min-width: 112px;
   min-height: 44px;
@@ -278,12 +285,6 @@
   min-width: 0;
   gap: 8px;
   margin: 0;
-}
-
-.analysis-result__figure-title {
-  color: var(--app-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
 }
 
 .analysis-result__image-frame {
@@ -313,8 +314,23 @@
   line-height: 1.4;
 }
 
+.analysis-page--resultado .analysis-image-legend {
+  font-size: 0;
+}
+
+.analysis-page--resultado .analysis-image-legend::after {
+  color: var(--app-muted);
+  content: "Área coberta";
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .analysis-image-legend__marker {
   flex: 0 0 12px;
+}
+
+.analysis-page--resultado .analysis-image-legend__marker {
+  background: var(--app-primary);
 }
 
 .analysis-result__metrics {

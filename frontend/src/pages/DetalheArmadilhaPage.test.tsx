@@ -106,7 +106,8 @@ describe('DetalheArmadilhaPage', () => {
     fireEvent.click(screen.getByLabelText('Ações da armadilha', { selector: 'summary' }))
     expect(screen.getByRole('link', { name: 'Editar armadilha' })).toHaveAttribute('href', '/armadilhas/arm-1/editar')
     expect(screen.getByRole('button', { name: 'Excluir armadilha' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Nova análise' })).toHaveAttribute('href', '/analises/nova')
+    expect(screen.getAllByRole('link', { name: 'Nova análise' }).map((link) => link.getAttribute('href')))
+      .toEqual(['/analises/nova', '/analises/nova'])
   })
 
   it('permite repetir o carregamento depois de uma falha', async () => {
@@ -166,13 +167,11 @@ describe('DetalheArmadilhaPage', () => {
     mockDetalhe()
     renderDetalhe()
 
-    expect(await screen.findByText('Nenhuma análise neste refil')).toBeVisible()
+    expect(await screen.findByText('Sem análises')).toBeVisible()
     expect(screen.queryByRole('img', { name: /Evolução da saturação/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('group', { name: 'Escopo temporal' })).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Enviar a primeira imagem' })).toHaveAttribute(
-      'href',
-      '/analises/nova',
-    )
+    expect(screen.getAllByRole('link', { name: 'Nova análise' }).map((link) => link.getAttribute('href')))
+      .toEqual(['/analises/nova', '/analises/nova'])
   })
 
   it('exibe a imagem única e a miniatura para uma medição real', async () => {
@@ -207,7 +206,7 @@ describe('DetalheArmadilhaPage', () => {
     vi.mocked(listAnalises).mockResolvedValue([])
     renderDetalhe()
 
-    expect(await screen.findByText(/Sem refil ativo/)).toBeVisible()
+    expect(await screen.findByText('Sem refil ativo')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Registrar refil' })).toBeVisible()
     expect(screen.queryByText('Saturação atual')).not.toBeInTheDocument()
     expect(screen.queryByText(/\d+,\d{2}%/)).not.toBeInTheDocument()
@@ -227,7 +226,7 @@ describe('DetalheArmadilhaPage', () => {
     renderDetalhe()
 
     await screen.findByRole('heading', { name: 'ARM-001', level: 1 })
-    fireEvent.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Trocar refil' }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirmar troca' }))
 
     await waitFor(() => expect(getArmadilha).toHaveBeenCalledTimes(2))

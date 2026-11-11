@@ -24,9 +24,9 @@ describe('TrocaRefil', () => {
     } })
     render(<TrocaRefil onConcluir={vi.fn()} armadilhaId="arm-1" temRefilAtivo />)
 
-    await usuario.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar refil' }))
 
-    const dialogo = screen.getByRole('dialog', { name: 'Confirmar troca de refil' })
+    const dialogo = screen.getByRole('dialog', { name: 'Confirmar troca' })
     expect(dialogo).toHaveAttribute('open')
     expect(dialogo).toHaveAttribute('aria-describedby', 'descricao-confirmacao-troca')
     expect(dialogo).toHaveTextContent(
@@ -46,7 +46,7 @@ describe('TrocaRefil', () => {
     } })
     render(<TrocaRefil onConcluir={onConcluir} armadilhaId="arm-1" temRefilAtivo />)
 
-    await usuario.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar refil' }))
     await usuario.click(screen.getByRole('button', { name: 'Confirmar troca' }))
 
     await waitFor(() => expect(replaceRefil).toHaveBeenCalledWith('arm-1', {
@@ -64,7 +64,7 @@ describe('TrocaRefil', () => {
     )
     render(<TrocaRefil onConcluir={onConcluir} armadilhaId="arm-1" temRefilAtivo />)
 
-    await usuario.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar refil' }))
     await userEvent.click(screen.getByRole('button', { name: 'Confirmar troca' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -77,7 +77,7 @@ describe('TrocaRefil', () => {
   it('fecha com Cancelar, não chama a API e devolve o foco ao acionador', async () => {
     const usuario = userEvent.setup()
     render(<TrocaRefil onConcluir={vi.fn()} armadilhaId="arm-1" temRefilAtivo />)
-    const acionador = screen.getByRole('button', { name: 'Registrar troca de refil' })
+    const acionador = screen.getByRole('button', { name: 'Trocar refil' })
 
     await usuario.click(acionador)
     await usuario.click(within(screen.getByRole('dialog')).getByRole('button', {
@@ -102,7 +102,7 @@ describe('TrocaRefil', () => {
     expect(eventoEscape.defaultPrevented).toBe(true)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(acionador).toHaveFocus()
-    expect(screen.queryByRole('button', { name: 'Registrar troca de refil' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Trocar refil' })).not.toBeInTheDocument()
     expect(replaceRefil).not.toHaveBeenCalled()
   })
 
@@ -110,7 +110,7 @@ describe('TrocaRefil', () => {
     const usuario = userEvent.setup()
     render(<TrocaRefil onConcluir={vi.fn()} armadilhaId="arm-1" temRefilAtivo />)
 
-    await usuario.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar refil' }))
     const dialogo = screen.getByRole('dialog')
     fireEvent.click(dialogo)
 
@@ -131,7 +131,7 @@ describe('TrocaRefil', () => {
     )
     render(<TrocaRefil onConcluir={vi.fn()} armadilhaId="arm-1" temRefilAtivo />)
 
-    await usuario.click(screen.getByRole('button', { name: 'Registrar troca de refil' }))
+    await usuario.click(screen.getByRole('button', { name: 'Trocar refil' }))
     await usuario.click(screen.getByRole('button', { name: 'Confirmar troca' }))
 
     const dialogo = screen.getByRole('dialog')

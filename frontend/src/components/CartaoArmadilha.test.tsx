@@ -13,7 +13,7 @@ const armadilhaBase: ArmadilhaLista = {
   refil_ativo: { id: 'refil-1', data_instalacao: '2026-10-01', dias_em_uso: 13 },
   percentual_atual: 64.3,
   status: 'atencao',
-  dias_ate_saturar: null,
+  dias_ate_saturar: 5,
   limiar_trocar: 20,
   foto_tipo: 'padrao',
   foto_url: null,
@@ -35,9 +35,8 @@ describe('CartaoArmadilha', () => {
     expect(screen.getByRole('img', { name: 'Saturação do refil 100,00%' })).toBeVisible()
     expect(screen.getByText('Atenção')).toBeVisible()
     expect(screen.getByText('Atenção').closest('dl')).toBeNull()
-    expect(screen.getByText('Até saturar')).toBeVisible()
-    expect(screen.getByText('Sem estimativa')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'Ver detalhes da armadilha ARM-001' })).toHaveAttribute(
+    expect(screen.getByText('5 d')).toBeVisible()
+    expect(screen.getByRole('link', { name: 'Ver ARM-001' })).toHaveAttribute(
       'href',
       '/armadilhas/arm-1',
     )
@@ -58,7 +57,7 @@ describe('CartaoArmadilha', () => {
 
     expect(screen.getByText('Sem leitura')).toBeVisible()
     expect(screen.getByRole('img', { name: 'Sem leitura de saturação para ARM-001' })).toBeVisible()
-    expect(screen.queryByText('Sem estimativa')).not.toBeInTheDocument()
+    expect(screen.getByRole('article').querySelector('.trap-card__forecast-value')).toBeNull()
     expect(screen.queryByText('Atenção')).not.toBeInTheDocument()
   })
 
@@ -77,6 +76,12 @@ describe('CartaoArmadilha', () => {
     expect(screen.getByText('Sem leitura')).toBeVisible()
     expect(screen.queryByText('Até saturar')).not.toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Sem leitura de saturação para ARM-001' })).toBeVisible()
+  })
+
+  it('usa um traço quando a leitura existe e a previsão não está disponível', () => {
+    renderCartao({ ...armadilhaBase, dias_ate_saturar: null })
+
+    expect(screen.getByText('—')).toBeVisible()
   })
 
   it('mostra a foto padrão do modelo quando a armadilha não tem foto real', () => {

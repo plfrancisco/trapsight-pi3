@@ -6,8 +6,10 @@ import { CHAVE_ARMADILHAS, gravarCache, lerCache } from '../lib/cacheLocal'
 import type { ArmadilhaLista } from '../services/tipos'
 
 vi.mock('../services/armadilhas', () => ({ listArmadilhas: vi.fn() }))
+vi.mock('../auth/useAuth', () => ({ useAuth: vi.fn() }))
 
 import { listArmadilhas } from '../services/armadilhas'
+import { useAuth } from '../auth/useAuth'
 
 const buildArmadilha = (
   dados: Partial<ArmadilhaLista> & Pick<ArmadilhaLista, 'id' | 'identificador'>,
@@ -47,9 +49,47 @@ const renderDashboard = (termoBusca = '') =>
 
 beforeEach(() => {
   vi.mocked(listArmadilhas).mockReset()
+  vi.mocked(useAuth).mockReturnValue({
+    ativa: true,
+    estado: 'autenticado',
+    usuario: {
+      id: 'u-1',
+      email: 'ana@example.test',
+      nome: 'Ana Clara',
+      papel: 'gerente',
+      troca_senha_pendente: false,
+    },
+    motivoSaida: null,
+    preparo: null,
+    login: vi.fn(),
+    logout: vi.fn(),
+    changeSenha: vi.fn(),
+    recarregarSessao: vi.fn(),
+  })
 })
 
 describe('DashboardPage', () => {
+  it('cumprimenta pelo primeiro nome e usa Início sem nome', () => {
+    vi.mocked(listArmadilhas).mockResolvedValue([])
+    const { unmount } = renderDashboard()
+    expect(screen.getByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeVisible()
+
+    unmount()
+    vi.mocked(useAuth).mockReturnValue({
+      ativa: true,
+      estado: 'autenticado',
+      usuario: null,
+      motivoSaida: null,
+      preparo: null,
+      login: vi.fn(),
+      logout: vi.fn(),
+      changeSenha: vi.fn(),
+      recarregarSessao: vi.fn(),
+    })
+    renderDashboard()
+    expect(screen.getByRole('heading', { name: 'Início', level: 1 })).toBeVisible()
+  })
+
   it('preserva a ordem recebida da API', async () => {
     vi.mocked(listArmadilhas).mockResolvedValue([
       buildArmadilha({ id: 'arm-1', identificador: 'ARM-TROCAR', status: 'trocar' }),
@@ -123,7 +163,7 @@ describe('DashboardPage', () => {
     expect(
       screen.getByRole('link', { name: 'Cadastrar primeira armadilha' }),
     ).toHaveAttribute('href', '/armadilhas/nova')
-    expect(screen.getByText('Nenhuma ação necessária hoje.')).toBeVisible()
+    expect(screen.getByRole('status')).toHaveTextContent('Tudo em ordem')
   })
 
   it('exibe armadilha sem leitura sem percentual ou estimativa', async () => {
@@ -178,7 +218,7 @@ describe('DashboardPage', () => {
     renderDashboard()
 
     const artigo = await screen.findByRole('article')
-    expect(within(artigo).getByText('Sem estimativa')).toBeVisible()
+    expect(within(artigo).getByText('—')).toBeVisible()
     expect(within(artigo).getByRole('img', { name: 'Saturação do refil 100,00%' })).toBeVisible()
   })
 

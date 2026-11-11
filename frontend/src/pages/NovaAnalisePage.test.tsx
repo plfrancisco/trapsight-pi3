@@ -56,7 +56,7 @@ const renderPage = () =>
 
 async function selectValidImage(usuario: ReturnType<typeof userEvent.setup>) {
   await usuario.upload(
-    screen.getByLabelText('Imagem da armadilha'),
+    screen.getByLabelText('Escolher foto'),
     new File(['imagem'], 'placa.jpg', { type: 'image/jpeg' }),
   )
 }
@@ -71,6 +71,15 @@ beforeEach(() => {
 })
 
 describe('NovaAnalisePage', () => {
+  it('mantém o seletor e a orientação da foto curtos', async () => {
+    renderPage()
+
+    expect(await screen.findByRole('combobox')).toBeVisible()
+    expect(screen.getByLabelText('Escolher foto')).toBeVisible()
+    expect(screen.getByText('JPG ou PNG · até 4 MB')).toBeVisible()
+    expect(screen.queryByRole('heading', { name: 'Preparando envio' })).not.toBeInTheDocument()
+  })
+
   it('bloqueia o envio de armadilha sem refil e oferece o link para registrá-lo', async () => {
     const usuario = userEvent.setup()
     vi.mocked(listArmadilhas).mockResolvedValue([armadilhaSemRefil])
@@ -86,7 +95,7 @@ describe('NovaAnalisePage', () => {
       'href',
       '/armadilhas/arm-sem-refil',
     )
-    expect(screen.getByRole('button', { name: 'Enviar para análise' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Analisar' })).toBeDisabled()
     expect(createAnalise).not.toHaveBeenCalled()
   })
 
@@ -95,14 +104,14 @@ describe('NovaAnalisePage', () => {
     renderPage()
     await selectArmadilha(usuario)
     await usuario.upload(
-      screen.getByLabelText('Imagem da armadilha'),
+      screen.getByLabelText('Escolher foto'),
       new File(['imagem'], 'placa.png', { type: 'image/jpeg' }),
     )
 
     expect(
       await screen.findByText('Selecione um arquivo JPEG (.jpg ou .jpeg) ou PNG (.png).'),
     ).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Enviar para análise' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Analisar' })).toBeDisabled()
     expect(createAnalise).not.toHaveBeenCalled()
   })
 
@@ -112,7 +121,7 @@ describe('NovaAnalisePage', () => {
     renderPage()
     await selectArmadilha(usuario)
     await selectValidImage(usuario)
-    await usuario.click(screen.getByRole('button', { name: 'Enviar para análise' }))
+    await usuario.click(screen.getByRole('button', { name: 'Analisar' }))
 
     expect(
       await screen.findByRole('heading', { name: 'Resultado da análise' }, { timeout: 3000 }),
@@ -128,7 +137,7 @@ describe('NovaAnalisePage', () => {
     await usuario.click(screen.getByRole('button', { name: 'Nova análise' }))
     expect(screen.queryByRole('heading', { name: 'Resultado da análise' })).not.toBeInTheDocument()
     expect(screen.getByRole('combobox')).toHaveValue('')
-    expect(screen.getByLabelText('Imagem da armadilha')).toHaveValue('')
+    expect(screen.getByLabelText('Escolher foto')).toHaveValue('')
   })
 
   it('permite cancelar o upload sem mostrar erro', async () => {
@@ -146,21 +155,21 @@ describe('NovaAnalisePage', () => {
     renderPage()
     await selectArmadilha(usuario)
     await selectValidImage(usuario)
-    await usuario.click(screen.getByRole('button', { name: 'Enviar para análise' }))
+    await usuario.click(screen.getByRole('button', { name: 'Analisar' }))
 
     expect(await screen.findByRole('progressbar')).toBeVisible()
-    expect(screen.getByLabelText('Imagem da armadilha').parentElement).toHaveClass(
+    expect(screen.getByLabelText('Escolher foto').parentElement).toHaveClass(
       'analysis-form__file-field--oculta',
     )
     await usuario.click(screen.getByRole('button', { name: 'Cancelar' }))
 
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Enviar para análise' })).toBeEnabled(),
+      expect(screen.getByRole('button', { name: 'Analisar' })).toBeEnabled(),
     )
     expect(screen.queryByRole('progressbar', { name: /Progresso estimado da análise/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Resultado da análise' })).not.toBeInTheDocument()
-    expect(screen.getByLabelText('Imagem da armadilha').parentElement).not.toHaveClass(
+    expect(screen.getByLabelText('Escolher foto').parentElement).not.toHaveClass(
       'analysis-form__file-field--oculta',
     )
   })
@@ -173,7 +182,7 @@ describe('NovaAnalisePage', () => {
     renderPage()
     await selectArmadilha(usuario)
     await selectValidImage(usuario)
-    await usuario.click(screen.getByRole('button', { name: 'Enviar para análise' }))
+    await usuario.click(screen.getByRole('button', { name: 'Analisar' }))
 
     expect(
       await screen.findByRole('alert'),
@@ -194,7 +203,7 @@ describe('NovaAnalisePage', () => {
     renderPage()
     await selectArmadilha(usuario)
     await selectValidImage(usuario)
-    await usuario.click(screen.getByRole('button', { name: 'Enviar para análise' }))
+    await usuario.click(screen.getByRole('button', { name: 'Analisar' }))
 
     const barra = await screen.findByRole('progressbar')
     const durante = Number(barra.getAttribute('aria-valuenow'))

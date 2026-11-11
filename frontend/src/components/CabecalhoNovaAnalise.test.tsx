@@ -6,9 +6,9 @@ describe('CabecalhoNovaAnalise', () => {
   it('identifica o formulário como Nova análise', () => {
     render(<CabecalhoNovaAnalise />)
 
-    expect(screen.getByText('Processamento de imagem')).toBeVisible()
     expect(screen.getByRole('heading', { level: 1, name: 'Nova análise' })).toBeVisible()
-    expect(screen.getByText(/Envie uma foto da superfície adesiva/)).toBeVisible()
+    expect(screen.queryByText('Processamento de imagem')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Envie uma foto da superfície adesiva/)).not.toBeInTheDocument()
   })
 
   it('identifica o resultado sem repetir a orientação do formulário', () => {
