@@ -1,0 +1,104 @@
+.anel-progresso {
+  display: inline-block;
+  flex: 0 0 auto;
+  overflow: visible;
+  vertical-align: middle;
+}
+
+.anel-progresso--ok {
+  --anel-progresso-cor: var(--app-status-ok);
+  --anel-progresso-trilho: var(--app-status-ok-soft);
+}
+
+.anel-progresso--atencao {
+  --anel-progresso-cor: var(--app-attention);
+  --anel-progresso-trilho: var(--app-attention-soft);
+}
+
+.anel-progresso--trocar {
+  --anel-progresso-cor: var(--app-danger);
+  --anel-progresso-trilho: var(--app-danger-soft);
+}
+
+.anel-progresso--neutro {
+  --anel-progresso-cor: var(--app-primary);
+  --anel-progresso-trilho: var(--app-primary-soft);
+}
+
+.anel-progresso__trilho,
+.anel-progresso__arco {
+  fill: none;
+}
+
+.anel-progresso__trilho {
+  stroke: var(--anel-progresso-trilho);
+}
+
+.anel-progresso__arco {
+  stroke: var(--anel-progresso-cor);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms ease-out;
+}
+
+.anel-progresso__rotulo {
+  fill: var(--app-text);
+  font-family: var(--app-font-body);
+  font-weight: 650;
+}
+
+.anel-progresso__subrotulo {
+  fill: var(--app-muted);
+  font-family: var(--app-font-body);
+  font-weight: 500;
+}
+
+.barras-hachuradas {
+  display: block;
+  max-width: 100%;
+  overflow: visible;
+  font-family: var(--app-font-body);
+}
+
+.barras-hachuradas__fundo-hachura {
+  fill: var(--app-primary-soft);
+}
+
+.barras-hachuradas__traco-hachura {
+  stroke: var(--app-primary);
+  stroke-width: 2;
+}
+
+.barras-hachuradas__eixo {
+  stroke: var(--app-line);
+  stroke-width: 1;
+}
+
+.barras-hachuradas__barra {
+  stroke: var(--app-primary);
+  stroke-width: 1;
+}
+
+.barras-hachuradas__barra--destaque {
+  stroke: var(--app-primary);
+}
+
+.barras-hachuradas__balao rect {
+  fill: var(--app-primary);
+}
+
+.barras-hachuradas__balao text {
+  fill: var(--app-on-primary);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.barras-hachuradas__rotulo {
+  fill: var(--app-muted);
+  font-size: 11px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anel-progresso__arco {
+    transition: none;
+  }
+}
