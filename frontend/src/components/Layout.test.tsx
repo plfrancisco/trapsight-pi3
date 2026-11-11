@@ -17,7 +17,7 @@ import Layout from './Layout'
 
 const usuario = { troca_senha_pendente: false, papel: 'operador' as const, id: 'u1', email: 'ana@exemplo.com', nome: 'Ana Souza' }
 
-const ABRIR_CONTA = 'Abrir opções da conta de Ana Souza'
+const ABRIR_CONTA = /(?:Perfil, )?abrir opções da conta de Ana Souza/i
 const ouvintesDoModo = new Set<EventListenerOrEventListenerObject>()
 let modoStandalone = false
 let alterarModoStandalone: (instalado: boolean) => void = () => undefined
@@ -52,13 +52,13 @@ function configurarMatchMedia() {
   }
 }
 
-const montar = (ativa: boolean) =>
+const montar = (ativa: boolean, caminho = '/') =>
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={[caminho]}>
       <AuthProvider ativa={ativa}>
         <Routes>
           <Route element={<Layout />}>
-            <Route element={<p>Conteúdo</p>} path="/" />
+            <Route element={<p>Conteúdo</p>} path="*" />
           </Route>
         </Routes>
       </AuthProvider>
@@ -118,12 +118,32 @@ describe('Layout e a conta do usuário', () => {
     await screen.findAllByRole('button', { name: ABRIR_CONTA })
 
     const menuPrincipal = within(screen.getByRole('navigation', { name: 'Navegação principal' }))
-    const menuMovel = within(screen.getByRole('navigation', { name: 'Navegação móvel' }))
+    const barraMovel = screen.getByRole('navigation', { name: 'Navegação móvel' })
+    const menuMovel = within(barraMovel)
     const destinosDesktop = menuPrincipal.getAllByRole('link').map((link) => link.getAttribute('href'))
     const destinosMoveis = menuMovel.getAllByRole('link').map((link) => link.getAttribute('href'))
 
     expect(destinosMoveis).toEqual(destinosDesktop)
     expect(destinosMoveis).toEqual(['/', '/analises/nova', '/armadilhas/nova', '/contas'])
+  })
+
+  it('mostra o rótulo da rota ativa e mantém o Perfil como quinto item do gerente', async () => {
+    vi.mocked(api.getSessao).mockResolvedValue({
+      usuario: { ...usuario, papel: 'gerente' }, csrf_token: 'c',
+    })
+    montar(true, '/analises/nova')
+    await screen.findAllByRole('button', { name: ABRIR_CONTA })
+
+    const barraMovel = screen.getByRole('navigation', { name: 'Navegação móvel' })
+    const menuMovel = within(barraMovel)
+    const itemAtivo = menuMovel.getByRole('link', { name: 'Nova análise' })
+    const perfil = menuMovel.getByRole('button', { name: /Perfil/ })
+
+    expect(itemAtivo).toHaveClass('mobile-nav-link--active')
+    expect(itemAtivo).toHaveTextContent('Analisar')
+    expect(menuMovel.getAllByRole('link')).toHaveLength(4)
+    expect(perfil).toHaveTextContent('Perfil')
+    expect(Array.from(barraMovel.children)).toHaveLength(5)
   })
 
   it('põe o avatar da conta na barra móvel, com a logo ao lado da busca no topo', async () => {

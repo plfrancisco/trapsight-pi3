@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { useAuth } from '../auth/useAuth'
 import { useModoInstalado } from '../hooks/useInstalacao'
+import { useOcultarAoRolar } from '../hooks/useOcultarAoRolar'
 import { useTema } from '../hooks/useTema'
 import MarcaTrapSight from './MarcaTrapSight'
 import MensagemErro from './MensagemErro'
@@ -55,15 +56,20 @@ interface MenuContaProps {
   nome: string
   aoSair: () => void
   variante: 'sidebar' | 'bottom'
+  aoMudarAberto?: (aberto: boolean) => void
 }
 
 /** Agrupa as ações da conta atrás do avatar para liberar espaço na navegação.
  * No celular o avatar fica na barra inferior; na lateral, junto ao nome.
  */
-function MenuConta({ nome, aoSair, variante }: MenuContaProps) {
+function MenuConta({ nome, aoSair, variante, aoMudarAberto }: MenuContaProps) {
   const [aberto, setAberto] = useState(false)
   const ancoraRef = useRef<HTMLDivElement>(null)
   const idMenu = `menu-conta-${variante}`
+
+  useEffect(() => {
+    aoMudarAberto?.(aberto)
+  }, [aberto, aoMudarAberto])
 
   useEffect(() => {
     if (!aberto) return
@@ -91,7 +97,9 @@ function MenuConta({ nome, aoSair, variante }: MenuContaProps) {
       <button
         aria-controls={idMenu}
         aria-expanded={aberto}
-        aria-label={`Abrir opções da conta de ${nome}`}
+        aria-label={variante === 'bottom'
+          ? `Perfil, abrir opções da conta de ${nome}`
+          : `Abrir opções da conta de ${nome}`}
         className={`account-menu-trigger${variante === 'bottom' ? ' account-menu-trigger--bottom mobile-nav-link' : ''}`}
         onClick={() => setAberto((atual) => !atual)}
         title={nome}
@@ -155,7 +163,9 @@ export default function Layout() {
   const [erroSaida, setErroSaida] = useState<string | null>(null)
   const [sidebarRecolhida, setSidebarRecolhida] = useState(lerSidebarRecolhida)
   const [termoBusca, setTermoBusca] = useState('')
+  const [menuContaMobileAberto, setMenuContaMobileAberto] = useState(false)
   const campoBuscaRef = useRef<HTMLInputElement>(null)
+  const { oculta: navegacaoMovelOculta } = useOcultarAoRolar(pathname, menuContaMobileAberto)
 
   useEffect(() => {
     const raiz = document.documentElement
@@ -347,7 +357,11 @@ export default function Layout() {
       </div>
 
       {ativa ? (
-        <nav aria-label="Navegação móvel" className="mobile-bottom-nav">
+        <nav
+          aria-label="Navegação móvel"
+          className={`mobile-bottom-nav${navegacaoMovelOculta ? ' mobile-bottom-nav--oculta' : ''}`}
+          data-oculta={navegacaoMovelOculta}
+        >
           <NavLink aria-label="Dashboard" className={classeLinkMovel} end to="/">
             <IconeNavegacao tipo="painel" />
             <span>Início</span>
@@ -367,7 +381,12 @@ export default function Layout() {
             </NavLink>
           ) : null}
           {usuario ? (
-            <MenuConta aoSair={() => void sair()} nome={usuario.nome} variante="bottom" />
+            <MenuConta
+              aoMudarAberto={setMenuContaMobileAberto}
+              aoSair={() => void sair()}
+              nome={usuario.nome}
+              variante="bottom"
+            />
           ) : null}
         </nav>
       ) : null}
