@@ -275,7 +275,7 @@ describe('AuthProvider: cache local e inatividade', () => {
 
     await waitFor(() => expect(estado()).toBe('anonimo'))
     expect(screen.getByTestId('motivo')).toHaveTextContent('expirou')
-    expect(lerCache(CHAVE_SESSAO)).toBeNull()
+    await waitFor(() => expect(lerCache(CHAVE_SESSAO)).toBeNull())
   })
 
   it('continua vendo o que já tinha quando está sem rede ao abrir', async () => {
@@ -302,8 +302,8 @@ describe('AuthProvider: cache local e inatividade', () => {
     expect(estado()).toBe('anonimo')
     expect(screen.getByTestId('motivo')).toHaveTextContent('inativo')
     await waitFor(() => expect(api.logout).toHaveBeenCalledTimes(1))
-    expect(lerCache(CHAVE_SESSAO)).toBeNull()
-    expect(lerCache('armadilhas')).toBeNull()
+    await waitFor(() => expect(lerCache(CHAVE_SESSAO)).toBeNull())
+    await waitFor(() => expect(lerCache('armadilhas')).toBeNull())
     expect(estado()).toBe('anonimo')
   })
 
@@ -320,7 +320,7 @@ describe('AuthProvider: cache local e inatividade', () => {
     await waitFor(() => expect(estado()).toBe('anonimo'))
     expect(screen.getByTestId('motivo')).toHaveTextContent('inativo')
     expect(api.logout).toHaveBeenCalledTimes(1)
-    expect(lerCache(CHAVE_SESSAO)).toBeNull()
+    await waitFor(() => expect(lerCache(CHAVE_SESSAO)).toBeNull())
     expect(obterCsrf()).toBeNull()
   })
 
@@ -335,8 +335,8 @@ describe('AuthProvider: cache local e inatividade', () => {
     await usuarioEvento.click(screen.getByRole('button', { name: 'sair' }))
 
     await waitFor(() => expect(estado()).toBe('anonimo'))
-    expect(lerCache(CHAVE_SESSAO)).toBeNull()
-    expect(lerCache('armadilhas')).toBeNull()
+    await waitFor(() => expect(lerCache(CHAVE_SESSAO)).toBeNull())
+    await waitFor(() => expect(lerCache('armadilhas')).toBeNull())
   })
 
   it('mostra o preparo do painel ao entrar e só autentica quando ele termina', async () => {
@@ -378,6 +378,6 @@ describe('AuthProvider: cache local e inatividade', () => {
     await usuarioEvento.click(screen.getByRole('button', { name: 'entrar' }))
 
     await waitFor(() => expect(estado()).toBe('autenticado'))
-    expect(lerCache('armadilhas')).toBeNull()
+    await waitFor(() => expect(lerCache('armadilhas')).toBeNull())
   })
 })

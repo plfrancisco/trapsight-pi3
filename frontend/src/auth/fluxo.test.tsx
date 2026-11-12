@@ -76,7 +76,7 @@ describe('fluxo de acesso', () => {
   it('reage à exigência de troca recebida durante a navegação', async () => {
     vi.mocked(api.getSessao).mockResolvedValue({ usuario, csrf_token: 'c' })
     montar('/')
-    await screen.findByRole('heading', { name: 'Visão geral', level: 1 })
+    await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })
     act(() => notificarTrocaObrigatoria())
     expect(await screen.findByRole('heading', { name: 'Alterar senha', level: 1 })).toBeVisible()
     expect(local()).toBe('/conta/senha')
@@ -89,7 +89,7 @@ describe('fluxo de acesso', () => {
     montar('/contas')
     expect(await screen.findByRole('heading', { name: 'Alterar senha', level: 1 })).toBeVisible()
     expect(local()).toBe('/conta/senha')
-    expect(screen.getByText(/substitua a senha inicial/)).toBeVisible()
+    expect(screen.getByText(/Troque a senha inicial/)).toBeVisible()
     expect(listUsuarios).not.toHaveBeenCalled()
     expect(listArmadilhas).not.toHaveBeenCalled()
   })
@@ -107,9 +107,9 @@ describe('fluxo de acesso', () => {
     await pessoa.type(screen.getByLabelText(/^Confirmar nova senha/), 'outra frase longa e segura 2026')
     await pessoa.click(screen.getByRole('button', { name: 'Alterar senha' }))
     expect(await screen.findByText(/Senha alterada/)).toBeVisible()
-    expect(screen.queryByText(/substitua a senha inicial/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Troque a senha inicial/)).not.toBeInTheDocument()
     await pessoa.click(screen.getByRole('link', { name: 'Voltar ao painel' }))
-    expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeVisible()
     expect(api.getSessao).toHaveBeenCalledTimes(2)
   })
 
@@ -159,11 +159,11 @@ describe('fluxo de acesso', () => {
     montar('/')
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando')
-    expect(screen.queryByRole('heading', { name: 'Visão geral' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Olá, Ana' })).not.toBeInTheDocument()
     expect(local()).toBe('/')
 
     await act(async () => resolver({ usuario, csrf_token: 'c' }))
-    expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeVisible()
   })
 
   it('depois de entrar volta ao destino original, incluindo a consulta', async () => {
@@ -186,7 +186,7 @@ describe('fluxo de acesso', () => {
 
     montar('/login')
 
-    expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeVisible()
     expect(local()).toBe('/')
   })
 
@@ -207,7 +207,7 @@ describe('fluxo de acesso', () => {
     act(() => notificarSessaoExpirada())
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
-    expect(screen.getByRole('status')).toHaveTextContent('Sua sessão expirou. Entre novamente.')
+    expect(screen.getByRole('status')).toHaveTextContent('Sessão expirada. Entre de novo.')
     expect(local()).toBe('/login')
   })
 
@@ -217,11 +217,11 @@ describe('fluxo de acesso', () => {
     const pessoa = userEvent.setup()
 
     montar('/')
-    await screen.findByRole('heading', { name: 'Visão geral', level: 1 })
+    await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })
     await sairPelaConta(pessoa)
 
     expect(await screen.findByRole('button', { name: 'Entrar' })).toBeVisible()
-    expect(screen.queryByText(/expirou/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/expirada/)).not.toBeInTheDocument()
   })
 
   it('depois de sair e entrar de novo, vai ao início e não à página anterior', async () => {
@@ -250,7 +250,7 @@ describe('fluxo de acesso', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível verificar sua sessão')
     await pessoa.click(screen.getByRole('button', { name: 'Tentar novamente' }))
 
-    expect(await screen.findByRole('heading', { name: 'Visão geral', level: 1 })).toBeVisible()
+    expect(await screen.findByRole('heading', { name: 'Olá, Ana', level: 1 })).toBeVisible()
   })
 
   it('um destino malicioso no estado de navegação é ignorado (sem open redirect)', async () => {

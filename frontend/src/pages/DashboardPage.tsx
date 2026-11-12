@@ -85,7 +85,10 @@ export default function DashboardPage() {
           {atualizando ? (
             <span className="section-count" role="status">Atualizando…</span>
           ) : dados !== null ? (
-            <span aria-label={`${armadilhasVisiveis.length} armadilhas`} className="section-count">
+            <span
+              aria-label={`${armadilhasVisiveis.length} ${armadilhasVisiveis.length === 1 ? 'armadilha' : 'armadilhas'}`}
+              className="section-count"
+            >
               {armadilhasVisiveis.length}
             </span>
           ) : null}

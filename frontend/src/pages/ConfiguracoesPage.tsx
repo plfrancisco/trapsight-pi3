@@ -73,9 +73,6 @@ export default function ConfiguracoesPage() {
             </span>
             <div>
               <h2 className="settings-card__title" id="settings-install-title">Aplicativo instalado</h2>
-              <p className="settings-card__description">
-                O TrapSight já está disponível na tela inicial deste dispositivo.
-              </p>
             </div>
           </div>
         </section>
@@ -93,11 +90,7 @@ export default function ConfiguracoesPage() {
                 <p className="settings-card__description">
                   No Safari, toque em Compartilhar e depois em Adicionar à Tela de Início.
                 </p>
-              ) : (
-                <p className="settings-card__description">
-                  Adicione o TrapSight à tela inicial para abrir o monitoramento como aplicativo.
-                </p>
-              )}
+              ) : null}
             </div>
           </div>
           {podeInstalar ? (

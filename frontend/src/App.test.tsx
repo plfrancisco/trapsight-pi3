@@ -17,8 +17,8 @@ const montarRota = (caminho: string) =>
 
 describe('rotas e navegação', () => {
   it.each([
-    ['/', 'Visão geral'],
-    ['/armadilhas/arm-1', 'Detalhe da armadilha'],
+    ['/', 'Início'],
+    ['/armadilhas/arm-1', 'Armadilha'],
     ['/analises/nova', 'Nova análise'],
     ['/armadilhas/nova', 'Nova armadilha'],
     ['/armadilhas/arm-1/editar', 'Editar armadilha'],
