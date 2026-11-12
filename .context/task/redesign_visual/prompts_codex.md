@@ -10,7 +10,8 @@ Execução em paralelo: as frentes C, D, E, F e H podem rodar **ao mesmo tempo**
 | 2 | D painel, E detalhe da armadilha, F análise (resultado e andamento), H login (visual) | em paralelo com a C; usam `AnelProgresso` e `BarrasHachuradas` (já commitados) e os tokens de raio da C **com valor padrão** |
 | 2b | I1 enxugar textos (Configurações, cadastro, Contas, Alterar senha, login) | **pode rodar agora**: arquivos que nenhuma outra frente toca |
 | 2c | I2 enxugar textos (painel, detalhe, análise) | só depois que D, E e F entregarem (mexe nos mesmos arquivos) |
-| 3 | G verificação final e documentação | Blocos 2, 2b e 2c integrados |
+| 2d | J acabamento do visual (4 itens achados na conferência no navegador) | **pode rodar junto com a G1**: não toca o `index.css` |
+| 3 | G verificação final e documentação | Blocos 2, 2b, 2c e 2d integrados |
 
 ---
 
@@ -263,6 +264,65 @@ As referências de design quase não têm frase: têm número grande, ícone, um
 
 **Pronto quando:** painel, detalhe e análise seguem a regra de texto, a saudação usa o nome do usuário, o cartão inteiro é um link acessível, e os três comandos passam nos seus arquivos.
 **Commit sugerido:** `feat: painel, detalhe e análise com menos texto`
+
+---
+
+# Bloco 2d: acabamento do visual (frente J)
+
+Conferência no navegador (390 px, tema escuro) depois das frentes A a I achou quatro pontos em que o novo visual ainda não chegou ou tem defeito. **A G1 (limpeza do `index.css`) pode estar rodando ao mesmo tempo: esta frente não pode editar o `index.css` de jeito nenhum.** Todo CSS vai nos arquivos de `frontend/src/estilos/` indicados. Siga a "Regra de texto" e as "Regras para todas as frentes", inclusive as de execução em paralelo. **Um commit por item (J1 a J4)**, de uma linha, para eu poder desfazer um sem perder os outros.
+
+## J1: rótulos do gráfico de barras se sobrepõem (defeito)
+
+**Arquivos seus:** `frontend/src/components/BarrasHachuradas.tsx` (+ teste), `frontend/src/estilos/graficos.css` e, só no que for necessário para passar rótulos curtos, `frontend/src/components/EvolucaoCobertura.tsx` (+ teste).
+
+**O defeito.** No detalhe da armadilha, a 390 px, o eixo das barras mostra **datas completas** ("05/11/2026") para cada barra e elas se sobrepõem num borrão ilegível ("5/11/2026/06/2026…"). Vale para 7 barras e piora até 14.
+
+**O que fazer.**
+- Rótulo do eixo **curto**: dia e mês ("05/11"), ou só o dia ("05") quando houver muitas barras. A data completa continua no `<title>` de cada barra e no balão da barra em destaque.
+- O componente **nunca deixa rótulos se sobreporem**: calcule quantos rótulos cabem na largura (cerca de 34 px por rótulo curto) e mostre só um a cada N (sempre o primeiro, o último e o da barra em destaque); ou gire os rótulos 45°. Escolha uma das duas e cubra com teste.
+- Valide a 360, 390 e 768 px de largura (por cálculo e pelo que o jsdom permite), com 3, 7 e 14 barras.
+- O balão do valor da barra em destaque não pode sair do gráfico nem cobrir um rótulo.
+
+**Pronto quando:** com 14 barras nenhum rótulo se sobrepõe, há teste da regra de "quantos cabem" e os comandos passam nos seus arquivos. **Commit:** `fix: rótulos curtos e sem sobreposição no gráfico de barras`
+
+## J2: área de foto e botão da nova análise
+
+**Arquivos seus:** `frontend/src/components/EnvioAnalise.tsx` (+ teste), `frontend/src/pages/NovaAnalisePage.tsx` (+ teste, só se preciso), `frontend/src/estilos/analise.css`.
+
+**Hoje** a tela usa o seletor de arquivo nativo ("Escolher arquivo / Nenhum arquivo escolhido") e o botão "Analisar" é pequeno e fica à esquerda. O modelo (`.context/reference/design/mockup-mobile.html`, tela "Nova análise") tem outra coisa.
+
+**O que fazer.**
+- **Área de foto** em cartão arredondado (raio `var(--app-raio-cartao, 26px)`), borda **tracejada**, altura mínima de uns 170 px, centralizada: ícone de câmera com `+` em um círculo menta suave, "Escolher foto" e, abaixo, "JPG ou PNG · até 4 MB" em texto secundário.
+- A área inteira é o **rótulo** do `input type="file"`: tocar em qualquer ponto abre o seletor. O `input` continua no DOM e **continua acessível**: oculte-o visualmente (`sr-only`), não com `display: none`, para manter foco por teclado, leitor de tela e os testes. Foco visível na área quando o input recebe foco.
+- Com arquivo escolhido: o nome do arquivo (truncado com reticências) e uma ação "Trocar" no lugar de "Escolher foto"; mantenha as mensagens de erro de validação como estão.
+- **Botão "Analisar"** em pílula, **largura total**, 44 px ou mais; desabilitado enquanto faltar armadilha ou foto, e já como hoje durante o envio.
+- Os comportamentos (validação, cancelar, progresso, resultado) **não mudam**.
+
+**Pronto quando:** a tela bate com o modelo no celular, a seleção de arquivo continua funcionando por teclado e nos testes existentes, e os comandos passam. **Commit:** `feat: área de foto e botão de largura total na nova análise`
+
+## J3: detalhe da armadilha, o que ainda está no visual antigo
+
+**Arquivos seus:** `frontend/src/pages/DetalheArmadilhaPage.tsx` (+ teste), `frontend/src/components/TrocaRefil.tsx`, `ListaAnalises.tsx`, `ResumoRefil.tsx`, `ListaRefisAnteriores.tsx` (+ testes) e `frontend/src/estilos/detalhe.css`.
+
+**O que fazer.**
+- **Identidade:** a linha com a foto e os rótulos "Modelo / Localização / Data de instalação" fica do jeito antigo (rótulo pequeno em cima do valor). Faça um cartão arredondado: foto à esquerda (64 px, raio de 20 px) e à direita duas linhas, **modelo** e **localização**, sem rótulos escritos (use ícones pequenos de etiqueta e de pino com `aria-label`/`title`). Remova "Data de instalação" dali: a mesma data já aparece como "Instalado em" no cartão do refil.
+- **"Trocar refil":** hoje é um botão retangular pequeno. Passe a ser uma **pílula** secundária (borda, sem preenchimento forte), com ícone de troca, com a mesma altura mínima de 44 px dos outros botões. O fluxo de confirmação não muda.
+- **Lista de análises:** remova o subtítulo "Histórico do ciclo atual" sob o título "Análises" (regra de texto). Cada item vira uma linha em cartão arredondado com data e hora, o percentual e a etiqueta de status, sem frases.
+- **Refis anteriores:** mantenha o cartão, com o intervalo de datas e os dias de uso em linhas curtas.
+
+**Pronto quando:** o detalhe, da identidade à lista de análises, usa cartões arredondados e pílulas, sem rótulos pequenos de texto onde um ícone resolve, e os comandos passam. **Commit:** `feat: detalhe da armadilha com identidade em cartão, troca de refil em pílula e lista enxuta`
+
+## J4: item "Perfil" da barra inferior só fica ativo no menu da conta
+
+**Arquivos seus:** `frontend/src/components/Layout.tsx` (+ `Layout.test.tsx`) e `frontend/src/estilos/navegacao.css`.
+
+**Hoje**, ao abrir Configurações ou Alterar senha, nenhum item da barra inferior do celular aparece como ativo. No modelo, o avatar **"Perfil"** abre a pílula com o nome quando a tela é da conta.
+
+**O que fazer.** Quando a rota atual for `/configuracoes` ou `/conta/senha`, o item do avatar fica no estado ativo (pílula mais clara, ícone e nome "Perfil", `aria-current="page"` no gatilho). O menu que abre para cima continua funcionando e a barra continua somindo ao rolar. Rota `/contas` (gerente) mantém o item "Contas" ativo, como já faz. Cubra com teste de rota.
+
+**Pronto quando:** a barra mostra "Perfil" ativo nessas duas rotas, nenhum outro item fica ativo junto, e os comandos passam. **Commit:** `fix: destaca o item Perfil da barra inferior nas telas da conta`
+
+**Relatório final da frente J:** por item (J1 a J4): o que mudou, arquivos, resultado dos comandos nos seus arquivos e qualquer dúvida. Não faça push.
 
 ---
 
