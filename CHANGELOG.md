@@ -2,9 +2,15 @@
 
 Todas as mudanças relevantes do TrapSight ficam registradas aqui. O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e as versões seguem o [Versionamento Semântico](https://semver.org/lang/pt-BR/). Enquanto a versão principal for `0`, a API e o comportamento podem mudar entre versões menores.
 
-Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git checkout v0.1.0`.
+Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git checkout v0.2.0`.
 
 ## [Não lançado]
+
+Nada por enquanto.
+
+## [0.2.0] - 2026-11-23
+
+Aplicativo instalável no celular (PWA), nova identidade visual com a logo Mosca T, abertura mais rápida com cache local e encerramento da sessão por inatividade. A tag aponta para o commit `2a54010`, o mesmo publicado em produção.
 
 ### Adicionado
 
@@ -14,8 +20,8 @@ Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git
 - **Logout por inatividade:** após 20 minutos sem toque, tecla ou rolagem (conferido também ao reabrir ou voltar do segundo plano), a sessão é revogada no servidor, o cache é apagado e o login avisa o motivo. O cache também é apagado no logout, em qualquer 401 e na troca de conta.
 - **Convite de instalação** em Configurações e faixa dispensável no login, com instruções para iPhone e QR code no README.
 - **Tela cheia de instalação no celular:** quem abre o site em iPhone ou Android, sem o app instalado, vê "Instale o TrapSight" (botão no Android, passos no iPhone). "Continuar no navegador" ou Escape dispensam, e a tela volta depois de 7 dias. Nunca bloqueia o uso.
-- **Service worker do casco** com Workbox: somente estáticos públicos em cache, API sempre pela rede, registro só em produção e atualização na próxima navegação; aviso **"Sem conexão. A análise precisa de internet."** ao abrir offline. Integração e verificação final pendentes.
-- **Visual do aplicativo instalado**, com navegação inferior no celular, cabeçalho compacto e respeito à área segura, sem mudar telas ou fluxos. Integração e verificação final pendentes.
+- **Service worker do casco** com Workbox: somente estáticos públicos em cache, API sempre pela rede, registro só em produção e atualização na próxima navegação; aviso **"Sem conexão. A análise precisa de internet."** ao abrir offline.
+- **Visual do aplicativo instalado**, com navegação inferior no celular, cabeçalho compacto e respeito à área segura, sem mudar telas ou fluxos.
 - **Cabeçalhos da Vercel para a PWA:** revalidação de `/sw.js` e tipo `application/manifest+json` para `/manifest.webmanifest`.
 
 - **Exclusão de operadores** na tela Contas, com confirmação (`DELETE /api/usuarios/{id}`): só o gerente pode excluir, a conta gerente não pode ser excluída, as sessões do operador são removidas junto com a conta e o evento `conta_excluida` é registrado.
@@ -25,6 +31,7 @@ Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git
 
 ### Alterado
 
+- **Visual móvel novo:** barra de navegação flutuante em pílula, que some ao rolar para baixo e volta ao rolar para cima; anel de saturação e barras hachuradas nos cartões e no detalhe da armadilha; cartões, botões e campos bem arredondados; login com o formulário à primeira vista, botão de mostrar a senha e erro sob o campo; tela de resultado e de andamento da análise com anel de progresso; textos enxutos nas telas (saudação "Olá, nome" no painel, sem frases explicativas sob os títulos).
 - **Nova logo, a Mosca T:** asas e corpo formam um T, com a lente no encontro, num quadrado arredondado com degradê menta. Substitui o T com lente no app, no favicon e nos ícones da PWA (192, 512, *maskable* e da Apple, gerados por `scripts/gerar-icones.py`). O manifesto passa a usar fundo e tema escuros (`#0a1316`), e uma **tela de abertura** com a logo aparece antes do app carregar, sem o clarão branco de antes.
 - **Inatividade da sessão no servidor:** o padrão de `SESSAO_INATIVIDADE_SEGUNDOS` passou de 1800 (30 min) para 1200 (20 min). Quem definiu o valor no ambiente de produção precisa atualizá-lo.
 - **Redesenho visual** com a identidade petróleo e menta: login, paleta e tipografia, navegação e menu da conta, painel com fila de ação e cartões de operação, favicon, títulos por tela, aviso de alterações não salvas no cadastro e contraste dos alertas nos dois temas.
@@ -39,9 +46,9 @@ Cada versão tem uma tag Git (`vX.Y.Z`). Para ver o código de uma versão: `git
 
 ### Limitações conhecidas
 
-- A instalação no Android/iPhone, o modo offline, a atualização e a ausência de dados autenticados no Cache Storage ainda aguardam a verificação final no Preview, na produção e em aparelhos reais.
+- A PWA já está publicada em produção, mas a instalação no Android e no iPhone, o modo offline, a atualização e a ausência de dados autenticados no Cache Storage ainda aguardam verificação formal em aparelhos reais.
 - Offline abre somente o casco após um acesso conectado; a análise precisa de internet. Não há fila de envio nem notificações push.
-- O manifesto não tem variante de splash para tema escuro; no iOS não há imagem de splash dedicada.
+- No iOS não há imagem de abertura dedicada; no Android a abertura usa o ícone e o fundo escuro do manifesto.
 - O envio continua pelo seletor de arquivos, sem câmera dedicada. Fotos acima de 4 MB são recusadas; use as fotos homologadas da demonstração.
 
 ## [0.1.0] - 2026-11-03
@@ -75,4 +82,5 @@ Primeiro protótipo funcional: análise de fotos com o modelo treinado, históri
 - O relatório final dos testes de invasão está em andamento.
 - A CSP está imposta apenas no Preview da `dev`; na produção ela segue em modo de relatório.
 
+[0.2.0]: https://github.com/plfrancisco/trapsight-pi3/releases/tag/v0.2.0
 [0.1.0]: https://github.com/plfrancisco/trapsight-pi3/releases/tag/v0.1.0
