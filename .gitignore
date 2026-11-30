@@ -111,3 +111,8 @@ backend/.pytest-*
 
 # Arquivos locais com credenciais de teste (nunca versionar)
 .local/
+
+# Documentação e relatórios locais da entrega (podem conter dados pessoais)
+.context/apresentacao/
+.context/validation/modelo_ata_reuniao.md
+.context/validation/qa_evidencias/testes_2026_11_24/
