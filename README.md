@@ -9,18 +9,42 @@
 > [!NOTE]
 > Protótipo funcional em validação, desenvolvido como Projeto Integrador de Sistemas Inteligentes III na Fatec "Shunji Nishimura", Pompeia. O modelo foi avaliado apenas em imagens sintéticas; a validação com fotos de campo ainda não foi feita.
 
-## Instalar no celular
+**[Abrir a demonstração](https://trapsight-pi3.vercel.app)** · [Conta de teste](#demonstração)
+
+<!-- TODO: adicionar aqui um print ou GIF da tela de resultado da análise -->
+
+## Demonstração
+
+**Site:** <https://trapsight-pi3.vercel.app>
+
+| Campo | Valor |
+| --- | --- |
+| E-mail | `teste-operador@example.test` |
+| Senha | `To-ekOLLoc9KATubjmoCXuyeHQIY669cpcJmAAm` |
+
+**Fotos para testar** (com gabarito do resultado esperado): [pasta no Google Drive](https://drive.google.com/drive/folders/1LM5Ic8GyqEot9uloRpY9bP8apuJfk5iB?usp=drive_link). São 10 imagens sintéticas, de 2% a 45% de cobertura.
+
+1. Entre com a conta acima.
+2. Em **Cadastrar armadilha**, escolha o modelo StickFly K-45 e marque o refil inicial.
+3. Em **Nova análise**, envie uma das fotos e compare o resultado com o `gabarito.csv`.
+
+> [!WARNING]
+> É um ambiente de demonstração com **dados fictícios** em planos gratuitos. Não envie fotos pessoais ou sensíveis: as imagens ficam guardadas no banco. Qualquer visitante pode trocar a senha da conta de teste ou bloqueá-la por tentativas erradas; se isso acontecer, avise o mantenedor. O primeiro acesso depois de um tempo parado pode demorar, porque o banco gratuito pausa por inatividade.
+
+### Instalar no celular
 
 ![QR code para abrir o TrapSight no celular](.context/docs/img/qr-instalacao.png)
 
 Abra o [TrapSight](https://trapsight-pi3.vercel.app) pelo link ou pelo QR code.
+
+📱 [Vídeo: TrapSight no iPhone](https://drive.google.com/file/d/1xDshW74BFZMDKtz2fxHQBEnj7gWvwLcI/view)
 
 - **Android (Chrome):** toque em **Instalar aplicativo** em Configurações ou em **Instalar** na faixa do login. Se o convite não aparecer, procure **Instalar aplicativo** ou **Adicionar à tela inicial** no menu do Chrome.
 - **iPhone (Safari):** toque em **Compartilhar → Adicionar à Tela de Início** e confirme. O iPhone não oferece o mesmo diálogo automático do Android.
 
 Abra pelo ícone na tela inicial para usar uma janela própria, sem barra de endereço. O visual instalado prevê navegação inferior no celular e cabeçalho compacto, com as mesmas telas e os mesmos fluxos.
 
-**A análise precisa de internet.** Offline, só o casco (a estrutura visual do aplicativo) pode abrir após um acesso conectado; não há análise, fila de envio nem notificações. As fotos continuam pelo seletor de arquivos: use as [fotos homologadas da demonstração](#demonstração), pois imagens acima de 4 MB são recusadas. O modo offline e o acabamento visual estão em integração; a instalação em Android e iPhone ainda aguarda a verificação final.
+**A análise precisa de internet.** Offline, só o casco (a estrutura visual do aplicativo) pode abrir após um acesso conectado; não há análise, fila de envio nem notificações. As fotos continuam pelo seletor de arquivos: use as [fotos de teste da demonstração](#demonstração), pois imagens acima de 4 MB são recusadas.
 
 ## O problema e a solução
 
@@ -63,23 +87,15 @@ Medidos em 450 imagens **sintéticas** de teste (insetos reais recompostos sobre
 
 **Fora do escopo e limites:** outros modelos de armadilha, identificação de espécies, fotos em que a placa ocupa menos de 5% da imagem e qualquer decisão sem inspeção humana. O desempenho em fotos reais, com outra luz, ângulo ou reflexo, é desconhecido.
 
-## Demonstração
+## Tecnologias
 
-**Site:** <https://trapsight-pi3.vercel.app>
-
-| Campo | Valor |
+| Camada | Tecnologias |
 | --- | --- |
-| E-mail | `teste-operador@example.test` |
-| Senha | `To-ekOLLoc9KATubjmoCXuyeHQIY669cpcJmAAm` |
-
-**Fotos para testar** (com gabarito do resultado esperado): [pasta no Google Drive](https://drive.google.com/drive/folders/1LM5Ic8GyqEot9uloRpY9bP8apuJfk5iB?usp=drive_link). São 10 imagens sintéticas, de 2% a 45% de cobertura.
-
-1. Entre com a conta acima.
-2. Em **Cadastrar armadilha**, escolha o modelo StickFly K-45 e marque o refil inicial.
-3. Em **Nova análise**, envie uma das fotos e compare o resultado com o `gabarito.csv`.
-
-> [!WARNING]
-> É um ambiente de demonstração com **dados fictícios** em planos gratuitos. Não envie fotos pessoais ou sensíveis: as imagens ficam guardadas no banco. Qualquer visitante pode trocar a senha da conta de teste ou bloqueá-la por tentativas erradas; se isso acontecer, avise o mantenedor. O primeiro acesso depois de um tempo parado pode demorar, porque o banco gratuito pausa por inatividade.
+| Modelo (treino) | PyTorch, segmentation-models-pytorch, Albumentations, OpenCV |
+| Inferência | ONNX Runtime |
+| Backend | Python 3.11+, FastAPI, SQLAlchemy, Alembic, PostgreSQL |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Recharts, PWA |
+| Infraestrutura | Docker Compose, Vercel, Supabase |
 
 ## Executar localmente
 
@@ -139,9 +155,11 @@ O banco de sprites usa observações do iNaturalist no Brasil e dois conjuntos p
 
 Essas licenças valem para os dados originais, não para o código. O catálogo de sprites e o dataset de treino não fazem parte do repositório. O nome da empresa parceira é mantido em sigilo a pedido do grupo.
 
-## Mantenedor
+## Autor
 
 **Pedro Lucas Francisco**, Tecnologia em Sistemas Inteligentes, Fatec Pompeia.
+
+[Portfólio](https://plfrancisco.github.io/portfolio/) · [GitHub](https://github.com/plfrancisco)
 
 ## Licença
 
